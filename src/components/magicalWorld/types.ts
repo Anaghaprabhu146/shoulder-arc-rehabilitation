@@ -11,7 +11,10 @@ export interface HeroRenderParams {
   holdStage: ShoulderHoldStage;
   holdProgressPercent: number;
   speechText?: string;
+  speechAlpha?: number;
+  speechScale?: number;
   canvasWidth: number;
+  canvasHeight: number;
 }
 
 export interface WorldCaches {

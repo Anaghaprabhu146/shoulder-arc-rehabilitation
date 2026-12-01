@@ -50,18 +50,32 @@ function drawHeroSpeechBubble(
   heroY: number,
   text: string,
   canvasWidth: number,
+  canvasHeight: number,
+  holdStage: HeroRenderParams["holdStage"],
+  alpha: number,
+  scale: number,
 ): void {
-  ctx.save();
-  const isCompact = canvasWidth < 600;
-  ctx.font = isCompact
-    ? "700 11.5px system-ui, sans-serif"
-    : "700 12.5px system-ui, sans-serif";
+  if (alpha <= 0.01) return;
 
-  const padX = isCompact ? 10 : 13;
-  const padY = 7;
-  const lineHeight = isCompact ? 15 : 17;
-  const rawX = heroX + (isCompact ? 22 : 34);
-  const maxBubbleW = Math.min(280, Math.max(168, canvasWidth - 24));
+  ctx.save();
+  const isMobile = canvasWidth < 600;
+  const isTablet = canvasWidth <= 1024;
+
+  ctx.font = isMobile
+    ? "700 13px system-ui, sans-serif"
+    : "700 14.5px system-ui, sans-serif";
+
+  const padX = isMobile ? 12 : 16;
+  const padY = isMobile ? 9 : 11;
+  const lineHeight = isMobile ? 18 : 21;
+
+  // Position to the right of the hero, leaving clear space from face/hat/star
+  const rawX = heroX + (isMobile ? 42 : 54);
+  const availableRightW = canvasWidth - rawX - 16;
+  const maxBubbleW = isMobile
+    ? Math.min(250, Math.max(180, availableRightW))
+    : Math.min(340, Math.max(220, availableRightW));
+
   const lines = wrapSpeechLines(ctx, text, maxBubbleW - padX * 2);
 
   let widestLine = 0;
@@ -72,34 +86,64 @@ function drawHeroSpeechBubble(
   const bubbleW = Math.min(maxBubbleW, widestLine + padX * 2);
   const bubbleH = padY * 2 + lines.length * lineHeight;
 
-  // Position cleanly to the upper-right of the hero without clipping off-screen
-  const bx = Math.max(12, Math.min(rawX, canvasWidth - bubbleW - 12));
-  const minTopY = isCompact ? 128 : 104;
-  const by = Math.max(minTopY, heroY - bubbleH - 40);
+  // Keep cleanly inside canvas and well below the top HUD across screen sizes
+  const bx = Math.max(12, Math.min(rawX, canvasWidth - bubbleW - 14));
+  const minTopY = isMobile ? 184 : isTablet ? 190 : 148;
+  const maxBottomY = Math.max(minTopY, canvasHeight * 0.84 - bubbleH - 10);
 
-  // Soft translucent white bubble + tail drawn seamlessly
-  ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
+  // Align beside hero; during 120° magnetic pull, sit slightly lower so the star stays clear
+  const idealY =
+    holdStage === 120 ? heroY + 28 : heroY - bubbleH * 0.58;
+  const by = Math.max(minTopY, Math.min(maxBottomY, idealY));
+
+  const pivotX = bx;
+  const pivotY = by + bubbleH * 0.5;
+
+  ctx.globalAlpha = alpha;
+  ctx.translate(pivotX, pivotY);
+  ctx.scale(scale, scale);
+  ctx.translate(-pivotX, -pivotY);
+
+  // Soft shadow behind bubble for clean separation from forest background
+  ctx.save();
+  ctx.shadowColor = "rgba(15, 23, 42, 0.22)";
+  ctx.shadowBlur = 12;
+  ctx.shadowOffsetY = 4;
+
+  // Light cream background with crisp dark outline
+  ctx.fillStyle = "#fffdf5";
   ctx.strokeStyle = "#1e1b4b";
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 2.2;
   ctx.beginPath();
-  ctx.roundRect(bx, by, bubbleW, bubbleH, 14);
+  ctx.roundRect(bx, by, bubbleW, bubbleH, 16);
   ctx.fill();
+  ctx.restore();
+
+  ctx.strokeStyle = "#1e1b4b";
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.roundRect(bx, by, bubbleW, bubbleH, 16);
   ctx.stroke();
 
-  // Small tail toward hero
-  const tailBaseX = Math.max(bx + 12, Math.min(heroX + 18, bx + bubbleW - 20));
+  // Left-pointing tail aimed toward hero without overlapping face
+  const tailY = Math.max(by + 16, Math.min(heroY - 6, by + bubbleH - 16));
+  const tipX = Math.max(heroX + 26, bx - 11);
+  const tipY = Math.max(by + 8, Math.min(heroY - 4, by + bubbleH - 8));
+
+  ctx.fillStyle = "#fffdf5";
   ctx.beginPath();
-  ctx.moveTo(tailBaseX, by + bubbleH - 2);
-  ctx.lineTo(Math.max(bx + 4, tailBaseX - 9), by + bubbleH + 7);
-  ctx.lineTo(tailBaseX + 9, by + bubbleH - 2);
+  ctx.moveTo(bx + 1, tailY - 7);
+  ctx.lineTo(tipX, tipY);
+  ctx.lineTo(bx + 1, tailY + 7);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
 
-  // Mask seam line inside bubble
-  ctx.fillRect(tailBaseX - 2, by + bubbleH - 4, 14, 4);
+  // Mask inner border seam between bubble and tail
+  ctx.fillRect(bx - 1, tailY - 6, 4, 12);
 
-  ctx.fillStyle = "#1e1b4b";
+  // Dark high-contrast text
+  ctx.fillStyle = "#0f172a";
   ctx.textBaseline = "middle";
   for (let i = 0; i < lines.length; i += 1) {
     const ly = by + padY + lineHeight * (i + 0.5);
@@ -123,7 +167,10 @@ export function drawMagicalHero(
     holdStage,
     holdProgressPercent,
     speechText,
+    speechAlpha = 1,
+    speechScale = 1,
     canvasWidth,
+    canvasHeight,
   } = params;
 
   const isResting = repState === "resting" && liftRatio < 0.12;
@@ -383,6 +430,16 @@ export function drawMagicalHero(
   ctx.restore();
 
   if (speechText) {
-    drawHeroSpeechBubble(ctx, x, y + bobOffset, speechText, canvasWidth);
+    drawHeroSpeechBubble(
+      ctx,
+      x,
+      y + bobOffset,
+      speechText,
+      canvasWidth,
+      canvasHeight,
+      holdStage,
+      speechAlpha,
+      speechScale,
+    );
   }
 }

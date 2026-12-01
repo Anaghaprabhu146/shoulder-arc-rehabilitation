@@ -186,6 +186,8 @@ export default function MagicalWorldCanvas({
     let trailAccumulator = 0;
     let gateSparkleAccumulator = 0;
     let flightTrailAccumulator = 0;
+    let lastSpeechText: string | undefined;
+    let speechTransition = 1;
     let caches: WorldCaches | null = null;
 
     const renderFrame = (now: number, advanceSimulation: boolean) => {
@@ -347,6 +349,16 @@ export default function MagicalWorldCanvas({
         postRepTimerRef.current > 0,
       );
 
+      if (speechText !== lastSpeechText) {
+        lastSpeechText = speechText;
+        speechTransition = speechText ? 0 : 1;
+      } else if (advanceSimulation && speechTransition < 1) {
+        speechTransition = Math.min(1, speechTransition + dt / 0.22);
+      }
+
+      const speechAlpha = advanceSimulation ? speechTransition : 1;
+      const speechScale = 0.94 + 0.06 * speechAlpha;
+
       drawMagicalHero(ctx, {
         x: heroX,
         y: heroY,
@@ -358,7 +370,10 @@ export default function MagicalWorldCanvas({
         holdStage: snapshot.holdStage,
         holdProgressPercent: snapshot.holdProgressPercent,
         speechText,
+        speechAlpha,
+        speechScale,
         canvasWidth: width,
+        canvasHeight: height,
       });
 
       // 5. Flying Earned Star Animation
