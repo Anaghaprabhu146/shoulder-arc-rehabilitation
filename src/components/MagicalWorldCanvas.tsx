@@ -19,10 +19,46 @@ interface MagicalWorldCanvasProps {
   targetReps?: number;
   repState: ShoulderRepState;
   holdStage: ShoulderHoldStage;
+  completedHoldStages: number[];
   holdProgressPercent: number;
   selectedCharacter: string | null;
   isPaused: boolean;
   isPlaying: boolean;
+}
+
+function getHeroSpeechText(
+  isPlaying: boolean,
+  isPaused: boolean,
+  repState: ShoulderRepState,
+  holdStage: ShoulderHoldStage,
+  completedHoldStages: number[],
+  showPostRepMessage: boolean,
+): string | undefined {
+  if (!isPlaying || isPaused) return undefined;
+
+  const has90 = completedHoldStages.includes(90);
+  const has120 = completedHoldStages.includes(120);
+
+  if (
+    repState === "completed" ||
+    (showPostRepMessage && !has90 && !has120 && holdStage === null && repState !== "raising")
+  ) {
+    return "Wonderful! You collected a star! Let's go again!";
+  }
+
+  if (has90 && has120) {
+    return "Amazing! Now slowly lower your arm below 90° to collect your star!";
+  }
+
+  if (holdStage === 120) {
+    return "Excellent! Keep holding your arm steady!";
+  }
+
+  if (has90) {
+    return "Great job! Now raise your arm higher to the Star Canopy at 120°!";
+  }
+
+  return "Slowly raise your arm to the Cloud Gate!";
 }
 
 interface FlyingStarFlight {
@@ -45,6 +81,7 @@ export default function MagicalWorldCanvas({
   targetReps = 10,
   repState,
   holdStage,
+  completedHoldStages,
   holdProgressPercent,
   selectedCharacter,
   isPaused,
@@ -61,6 +98,7 @@ export default function MagicalWorldCanvas({
     repCount,
     repState,
     holdStage,
+    completedHoldStages,
     holdProgressPercent,
     selectedCharacter,
     isPaused,
@@ -72,6 +110,7 @@ export default function MagicalWorldCanvas({
     repCount,
     repState,
     holdStage,
+    completedHoldStages,
     holdProgressPercent,
     selectedCharacter,
     isPaused,
@@ -80,6 +119,7 @@ export default function MagicalWorldCanvas({
   };
 
   const prevRepCountRef = useRef(repCount);
+  const postRepTimerRef = useRef(0);
   const starPosRef = useRef({ x: 480, y: 180, initialized: false });
   const respawnTimerRef = useRef(1);
   const flyingStarRef = useRef<FlyingStarFlight>({
@@ -100,12 +140,14 @@ export default function MagicalWorldCanvas({
   useEffect(() => {
     if (repCount === 0) {
       prevRepCountRef.current = 0;
+      postRepTimerRef.current = 0;
       flyingStarRef.current.active = false;
       respawnTimerRef.current = 1;
       return;
     }
 
     if (repCount > prevRepCountRef.current) {
+      postRepTimerRef.current = 2.4;
       const origin = starPosRef.current;
       poolRef.current?.spawnCollectionBurst(origin.x, origin.y, 24);
 
@@ -186,6 +228,7 @@ export default function MagicalWorldCanvas({
           heroX,
           holdStage: snapshot.holdStage,
           holdProgressPercent: snapshot.holdProgressPercent,
+          completedHoldStages: snapshot.completedHoldStages,
           repState: snapshot.repState,
           maxVisualAngle: MAX_VISUAL_ANGLE,
         },
@@ -286,7 +329,24 @@ export default function MagicalWorldCanvas({
         starAlpha,
       );
 
-      // 4. Original Cartoon Hero
+      if (advanceSimulation && postRepTimerRef.current > 0) {
+        if (snapshot.repState === "raising" || snapshot.holdStage !== null) {
+          postRepTimerRef.current = 0;
+        } else {
+          postRepTimerRef.current = Math.max(0, postRepTimerRef.current - dt);
+        }
+      }
+
+      // 4. Original Cartoon Hero + Calm Encouragement Bubble
+      const speechText = getHeroSpeechText(
+        snapshot.isPlaying,
+        snapshot.isPaused,
+        snapshot.repState,
+        snapshot.holdStage,
+        snapshot.completedHoldStages,
+        postRepTimerRef.current > 0,
+      );
+
       drawMagicalHero(ctx, {
         x: heroX,
         y: heroY,
@@ -297,6 +357,8 @@ export default function MagicalWorldCanvas({
         repState: snapshot.repState,
         holdStage: snapshot.holdStage,
         holdProgressPercent: snapshot.holdProgressPercent,
+        speechText,
+        canvasWidth: width,
       });
 
       // 5. Flying Earned Star Animation

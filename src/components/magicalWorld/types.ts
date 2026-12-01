@@ -10,6 +10,8 @@ export interface HeroRenderParams {
   repState: ShoulderRepState;
   holdStage: ShoulderHoldStage;
   holdProgressPercent: number;
+  speechText?: string;
+  canvasWidth: number;
 }
 
 export interface WorldCaches {
@@ -26,6 +28,7 @@ export interface WorldStageParams {
   heroX: number;
   holdStage: ShoulderHoldStage;
   holdProgressPercent: number;
+  completedHoldStages: number[];
   repState: ShoulderRepState;
   maxVisualAngle: number;
 }

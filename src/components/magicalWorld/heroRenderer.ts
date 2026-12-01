@@ -21,6 +21,93 @@ const BOY_HERO_PALETTE = {
   boots: "#0284c7",
 } as const;
 
+function wrapSpeechLines(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+): string[] {
+  const words = text.split(" ");
+  const lines: string[] = [];
+  let current = "";
+
+  for (let i = 0; i < words.length; i += 1) {
+    const word = words[i];
+    const candidate = current ? `${current} ${word}` : word;
+    if (ctx.measureText(candidate).width <= maxWidth || !current) {
+      current = candidate;
+    } else {
+      lines.push(current);
+      current = word;
+    }
+  }
+  if (current) lines.push(current);
+  return lines;
+}
+
+function drawHeroSpeechBubble(
+  ctx: CanvasRenderingContext2D,
+  heroX: number,
+  heroY: number,
+  text: string,
+  canvasWidth: number,
+): void {
+  ctx.save();
+  const isCompact = canvasWidth < 600;
+  ctx.font = isCompact
+    ? "700 11.5px system-ui, sans-serif"
+    : "700 12.5px system-ui, sans-serif";
+
+  const padX = isCompact ? 10 : 13;
+  const padY = 7;
+  const lineHeight = isCompact ? 15 : 17;
+  const rawX = heroX + (isCompact ? 22 : 34);
+  const maxBubbleW = Math.min(280, Math.max(168, canvasWidth - 24));
+  const lines = wrapSpeechLines(ctx, text, maxBubbleW - padX * 2);
+
+  let widestLine = 0;
+  for (let i = 0; i < lines.length; i += 1) {
+    widestLine = Math.max(widestLine, ctx.measureText(lines[i]).width);
+  }
+
+  const bubbleW = Math.min(maxBubbleW, widestLine + padX * 2);
+  const bubbleH = padY * 2 + lines.length * lineHeight;
+
+  // Position cleanly to the upper-right of the hero without clipping off-screen
+  const bx = Math.max(12, Math.min(rawX, canvasWidth - bubbleW - 12));
+  const minTopY = isCompact ? 128 : 104;
+  const by = Math.max(minTopY, heroY - bubbleH - 40);
+
+  // Soft translucent white bubble + tail drawn seamlessly
+  ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
+  ctx.strokeStyle = "#1e1b4b";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(bx, by, bubbleW, bubbleH, 14);
+  ctx.fill();
+  ctx.stroke();
+
+  // Small tail toward hero
+  const tailBaseX = Math.max(bx + 12, Math.min(heroX + 18, bx + bubbleW - 20));
+  ctx.beginPath();
+  ctx.moveTo(tailBaseX, by + bubbleH - 2);
+  ctx.lineTo(Math.max(bx + 4, tailBaseX - 9), by + bubbleH + 7);
+  ctx.lineTo(tailBaseX + 9, by + bubbleH - 2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Mask seam line inside bubble
+  ctx.fillRect(tailBaseX - 2, by + bubbleH - 4, 14, 4);
+
+  ctx.fillStyle = "#1e1b4b";
+  ctx.textBaseline = "middle";
+  for (let i = 0; i < lines.length; i += 1) {
+    const ly = by + padY + lineHeight * (i + 0.5);
+    ctx.fillText(lines[i], bx + padX, ly);
+  }
+  ctx.restore();
+}
+
 export function drawMagicalHero(
   ctx: CanvasRenderingContext2D,
   params: HeroRenderParams,
@@ -35,6 +122,8 @@ export function drawMagicalHero(
     repState,
     holdStage,
     holdProgressPercent,
+    speechText,
+    canvasWidth,
   } = params;
 
   const isResting = repState === "resting" && liftRatio < 0.12;
@@ -292,4 +381,8 @@ export function drawMagicalHero(
   ctx.restore();
 
   ctx.restore();
+
+  if (speechText) {
+    drawHeroSpeechBubble(ctx, x, y + bobOffset, speechText, canvasWidth);
+  }
 }

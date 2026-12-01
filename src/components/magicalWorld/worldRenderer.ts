@@ -239,6 +239,42 @@ function drawFloatingIsland(
 }
 
 /**
+ * Draws a subtle directional guide arrow near the hero lane to clarify target direction.
+ */
+function drawDirectionCue(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  direction: "up" | "down",
+  color: string,
+  timeSec: number,
+): void {
+  const bob = Math.sin(timeSec * 4) * 4;
+  const dir = direction === "up" ? -1 : 1;
+
+  ctx.save();
+  ctx.translate(x, y + bob);
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 3;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  ctx.beginPath();
+  ctx.moveTo(0, -10 * dir);
+  ctx.lineTo(0, 10 * dir);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(-7, 2 * dir);
+  ctx.lineTo(0, 11 * dir);
+  ctx.lineTo(7, 2 * dir);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+/**
  * Draws the interactive 90° Cloud Gate arch centered in the hero's vertical lane.
  */
 function drawCloudGate(
@@ -249,25 +285,30 @@ function drawCloudGate(
   timeSec: number,
   stage: WorldStageParams,
 ): void {
+  const isCompleted =
+    stage.completedHoldStages.includes(90) || stage.repState === "completed";
   const isHolding90 = stage.holdStage === 90;
-  const isStageCleared =
-    stage.holdStage === 120 || stage.repState === "lowering";
+  const isActiveTarget = !isCompleted;
   const progress = isHolding90
     ? Math.min(Math.max(stage.holdProgressPercent / 100, 0), 1)
-    : isStageCleared
+    : isCompleted
       ? 1
       : 0;
-  const pulse = isHolding90 ? 1 + Math.sin(timeSec * 6.5) * 0.045 : 1;
+  const pulse = isHolding90
+    ? 1 + Math.sin(timeSec * 6.5) * 0.045
+    : isActiveTarget
+      ? 1 + Math.sin(timeSec * 2.6) * 0.02
+      : 1;
 
   // Subtle horizontal altitude guide line across the sky
   ctx.save();
   ctx.setLineDash([8, 10]);
-  ctx.lineWidth = isHolding90 ? 2.5 : 1.5;
+  ctx.lineWidth = isHolding90 ? 2.8 : isActiveTarget ? 2 : 1.4;
   ctx.strokeStyle = isHolding90
-    ? "rgba(103, 232, 249, 0.7)"
-    : isStageCleared
-      ? "rgba(74, 222, 128, 0.45)"
-      : "rgba(255, 255, 255, 0.22)";
+    ? "rgba(103, 232, 249, 0.85)"
+    : isCompleted
+      ? "rgba(74, 222, 128, 0.52)"
+      : "rgba(186, 230, 253, 0.5)";
   ctx.beginPath();
   ctx.moveTo(22, y90);
   ctx.lineTo(width - 22, y90);
@@ -279,11 +320,13 @@ function drawCloudGate(
   ctx.translate(gateX, y90);
   ctx.scale(pulse, pulse);
 
-  // Outer aura when holding 90° or cleared
-  if (isHolding90 || isStageCleared) {
-    ctx.fillStyle = isHolding90
-      ? "rgba(103, 232, 249, 0.2)"
-      : "rgba(74, 222, 128, 0.16)";
+  // Outer aura when active target or completed
+  if (isHolding90 || isCompleted || isActiveTarget) {
+    ctx.fillStyle = isCompleted
+      ? "rgba(74, 222, 128, 0.16)"
+      : isHolding90
+        ? "rgba(103, 232, 249, 0.24)"
+        : "rgba(103, 232, 249, 0.11)";
     ctx.beginPath();
     ctx.arc(0, 0, 62, Math.PI, 0);
     ctx.lineTo(62, 16);
@@ -293,9 +336,11 @@ function drawCloudGate(
   }
 
   // Base glowing portal arch
-  ctx.strokeStyle = isStageCleared
-    ? "rgba(134, 239, 172, 0.8)"
-    : "rgba(186, 230, 253, 0.55)";
+  ctx.strokeStyle = isCompleted
+    ? "rgba(134, 239, 172, 0.85)"
+    : isActiveTarget
+      ? "rgba(186, 230, 253, 0.78)"
+      : "rgba(186, 230, 253, 0.45)";
   ctx.lineWidth = 10;
   ctx.lineCap = "round";
   ctx.beginPath();
@@ -304,7 +349,7 @@ function drawCloudGate(
 
   // Hold-progress illuminated arch overlay (truth from ShoulderArcTracker)
   if (progress > 0) {
-    ctx.strokeStyle = isStageCleared ? "#4ade80" : "#22d3ee";
+    ctx.strokeStyle = isCompleted ? "#4ade80" : "#22d3ee";
     ctx.lineWidth = 10;
     ctx.beginPath();
     ctx.arc(0, 6, 48, Math.PI, Math.PI + Math.PI * progress);
@@ -314,7 +359,11 @@ function drawCloudGate(
   // Fluffy Left & Right Cloud Pillars
   const drawGatePuff = (px: number, py: number) => {
     ctx.fillStyle = "#ffffff";
-    ctx.strokeStyle = isHolding90 ? "#22d3ee" : "#93c5fd";
+    ctx.strokeStyle = isCompleted
+      ? "#4ade80"
+      : isHolding90 || isActiveTarget
+        ? "#22d3ee"
+        : "#93c5fd";
     ctx.lineWidth = 2.4;
     ctx.beginPath();
     ctx.arc(px - 10, py + 2, 11, 0, Math.PI * 2);
@@ -342,15 +391,20 @@ function drawCloudGate(
 
   ctx.restore();
 
+  // Subtle upward arrow indicator when Cloud Gate is the active target
+  if (isActiveTarget && !isHolding90) {
+    drawDirectionCue(ctx, gateX - 72, y90 + 18, "up", "#67e8f9", timeSec);
+  }
+
   // Clean Cloud Gate Label
-  ctx.font = "700 12px system-ui, sans-serif";
+  ctx.font = "800 12px system-ui, sans-serif";
   ctx.fillStyle = isHolding90
     ? "#a5f3fc"
-    : isStageCleared
+    : isCompleted
       ? "#86efac"
-      : "rgba(255, 255, 255, 0.85)";
+      : "#e0f2fe";
   ctx.fillText(
-    isStageCleared ? "90° Cloud Gate ✓" : "90° Cloud Gate",
+    isCompleted ? "90° Cloud Gate ✓" : "90° Cloud Gate",
     24,
     y90 - 8,
   );
@@ -366,23 +420,30 @@ function drawStarCanopy(
   timeSec: number,
   stage: WorldStageParams,
 ): void {
+  const has90 = stage.completedHoldStages.includes(90);
+  const has120 =
+    stage.completedHoldStages.includes(120) || stage.repState === "completed";
   const isHolding120 = stage.holdStage === 120;
-  const isLowering = stage.repState === "lowering";
+  const isActiveTarget = has90 && !has120;
 
-  // Soft canopy glow band
-  if (isHolding120 || isLowering) {
-    ctx.fillStyle = isHolding120
-      ? "rgba(253, 224, 71, 0.14)"
-      : "rgba(253, 224, 71, 0.08)";
+  // Soft canopy glow band when active target or completed
+  if (isHolding120 || isActiveTarget || has120) {
+    ctx.fillStyle = has120
+      ? "rgba(74, 222, 128, 0.1)"
+      : isHolding120
+        ? "rgba(253, 224, 71, 0.18)"
+        : "rgba(253, 224, 71, 0.1)";
     ctx.fillRect(0, y120 - 18, width, 36);
   }
 
-  // Gentle scalloped star-canopy ribbon
+  // Gentle scalloped star-canopy ribbon (less prominent while 90° Cloud Gate is still active)
   ctx.save();
-  ctx.strokeStyle = isHolding120
-    ? "rgba(253, 224, 71, 0.92)"
-    : "rgba(254, 240, 138, 0.42)";
-  ctx.lineWidth = isHolding120 ? 3 : 2;
+  ctx.strokeStyle = has120
+    ? "rgba(134, 239, 172, 0.85)"
+    : isHolding120 || isActiveTarget
+      ? "rgba(253, 224, 71, 0.92)"
+      : "rgba(254, 240, 138, 0.28)";
+  ctx.lineWidth = isHolding120 ? 3.2 : isActiveTarget ? 2.5 : 1.5;
   ctx.setLineDash([10, 8]);
   ctx.beginPath();
   ctx.moveTo(22, y120);
@@ -395,20 +456,45 @@ function drawStarCanopy(
   for (let i = 0; i < charmCount; i += 1) {
     const cx = 140 + ((width - 200) * i) / Math.max(1, charmCount - 1);
     const cy = y120 + Math.sin(timeSec * 2.5 + i * 1.4) * 4;
-    const radius = isHolding120 ? 5.2 : 3.6;
-    ctx.globalAlpha = isHolding120
-      ? 0.95
-      : 0.45 + 0.35 * Math.sin(timeSec * 3 + i);
-    ctx.fillStyle = "#fde047";
+    const radius = isHolding120 ? 5.5 : isActiveTarget ? 4.4 : 2.8;
+    ctx.globalAlpha =
+      isHolding120 || isActiveTarget
+        ? 0.92
+        : has120
+          ? 0.75
+          : 0.28 + 0.2 * Math.sin(timeSec * 3 + i);
+    ctx.fillStyle = has120 ? "#86efac" : "#fde047";
     ctx.beginPath();
     ctx.arc(cx, cy, radius, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.globalAlpha = 1;
 
-  ctx.font = "700 12px system-ui, sans-serif";
-  ctx.fillStyle = isHolding120 ? "#fef08a" : "rgba(255, 255, 255, 0.88)";
-  ctx.fillText("120° Star Canopy", 24, y120 - 8);
+  // Subtle directional cue: up toward 120° when active, or down below 90° once 120° is complete
+  if (isActiveTarget && !isHolding120) {
+    drawDirectionCue(ctx, stage.heroX - 72, y120 + 22, "up", "#fde047", timeSec);
+  } else if (stage.completedHoldStages.includes(120)) {
+    drawDirectionCue(
+      ctx,
+      stage.heroX - 72,
+      y120 + 40,
+      "down",
+      "#86efac",
+      timeSec,
+    );
+  }
+
+  ctx.font = "800 12px system-ui, sans-serif";
+  ctx.fillStyle = has120
+    ? "#86efac"
+    : isHolding120 || isActiveTarget
+      ? "#fef08a"
+      : "rgba(255, 255, 255, 0.62)";
+  ctx.fillText(
+    has120 ? "120° Star Canopy ✓" : "120° Star Canopy",
+    24,
+    y120 - 8,
+  );
 }
 
 export function drawStorybookWorld(

@@ -18,44 +18,105 @@ interface AdventureHudProps {
 
 type StageStatus = "done" | "active" | "upcoming";
 
-function getAdventurePrompt(
+interface InstructionGuide {
+  icon: string;
+  headline: string;
+  support: string;
+  tone: "ready" | "lift" | "hold90" | "hold120" | "lower" | "done" | "paused";
+}
+
+const REQUIRED_HOLD_SECONDS = 3;
+const RING_RADIUS = 18;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
+function getPatientInstruction(
+  currentAngle: number,
   repState: ShoulderRepState,
   holdStage: ShoulderHoldStage,
   completedHoldStages: number[],
   isPaused: boolean,
-): string {
+): InstructionGuide {
   if (isPaused) {
-    return "Adventure paused — take a breather!";
+    return {
+      icon: "⏸",
+      headline: "Paused — Take a short rest",
+      support: "Press Resume when ready.",
+      tone: "paused",
+    };
   }
 
   if (repState === "completed") {
-    return "Star collected! Ready for the next flight! ⭐";
+    return {
+      icon: "⭐",
+      headline: "Amazing! You collected a star!",
+      support: "Well done! Ready for the next one.",
+      tone: "done",
+    };
   }
 
   const has90 = completedHoldStages.includes(90);
   const has120 = completedHoldStages.includes(120);
 
   if (holdStage === 90) {
-    return "Hold steady at the Cloud Gate!";
+    return {
+      icon: "☁️",
+      headline: "Hold your arm here for 3 seconds!",
+      support: "Great! Keep your arm in this position.",
+      tone: "hold90",
+    };
   }
 
   if (holdStage === 120) {
-    return "Hold steady to pull the Magical Star!";
+    return {
+      icon: "🌟",
+      headline: "Hold your arm here for 3 seconds!",
+      support: "Great! Keep your arm in this position.",
+      tone: "hold120",
+    };
   }
 
   if (has90 && has120) {
-    return "Swoop down below 90° to collect your Star!";
+    return {
+      icon: "⬇️",
+      headline: "Slowly lower your arm to collect your star!",
+      support: "Bring your arm below 90°.",
+      tone: "lower",
+    };
   }
 
   if (has90) {
-    return "Gate unlocked! Soar to the 120° Star!";
+    return {
+      icon: "⬆️",
+      headline: "Wonderful! Now reach the Star Canopy!",
+      support: "Raise your arm smoothly to 120°.",
+      tone: "lift",
+    };
   }
 
   if (repState === "resting") {
-    return "Raise your arm to start flying!";
+    return {
+      icon: "💪",
+      headline: "Ready? Slowly raise your arm!",
+      support: "Lift up to guide your hero.",
+      tone: "ready",
+    };
   }
 
-  return "Fly up to the 90° Cloud Gate!";
+  if (currentAngle >= 60) {
+    return {
+      icon: "☁️",
+      headline: "Great! Reach the Cloud Gate!",
+      support: "Lift a little higher to 90°.",
+      tone: "lift",
+    };
+  }
+
+  return {
+    icon: "⬆️",
+    headline: "Slowly raise your arm!",
+    support: "Reach up toward the 90° Cloud Gate.",
+    tone: "lift",
+  };
 }
 
 function getStageStatuses(
@@ -70,23 +131,24 @@ function getStageStatuses(
   const has90 = completedHoldStages.includes(90);
   const has120 = completedHoldStages.includes(120);
 
-  const gate90: StageStatus = has90
-    ? "done"
-    : holdStage === 90 ||
-        repState === "raising" ||
-        (repState === "holding" && holdStage === null)
-      ? "active"
-      : "upcoming";
+  // Highlight only one active stage at a time
+  if (has90 && has120) {
+    return { gate90: "done", canopy120: "done", collect: "active" };
+  }
 
-  const canopy120: StageStatus = has120
-    ? "done"
-    : holdStage === 120 || has90
-      ? "active"
-      : "upcoming";
+  if (has90 || holdStage === 120) {
+    return { gate90: "done", canopy120: "active", collect: "upcoming" };
+  }
 
-  const collect: StageStatus = has90 && has120 ? "active" : "upcoming";
+  if (
+    holdStage === 90 ||
+    repState === "raising" ||
+    (repState === "holding" && holdStage === null)
+  ) {
+    return { gate90: "active", canopy120: "upcoming", collect: "upcoming" };
+  }
 
-  return { gate90, canopy120, collect };
+  return { gate90: "upcoming", canopy120: "upcoming", collect: "upcoming" };
 }
 
 export default function AdventureHud({
@@ -109,7 +171,16 @@ export default function AdventureHud({
     Math.max(starsCollected, 0),
     Math.max(targetStars, 0),
   );
-  const promptText = getAdventurePrompt(
+  const remainingHoldSeconds = Math.max(
+    0,
+    REQUIRED_HOLD_SECONDS - currentHoldSeconds,
+  );
+  const isHoldingTarget = !isPaused && holdStage !== null;
+  const ringOffset =
+    RING_CIRCUMFERENCE - (safeProgress / 100) * RING_CIRCUMFERENCE;
+
+  const guide = getPatientInstruction(
+    currentAngle,
     repState,
     holdStage,
     completedHoldStages,
@@ -117,103 +188,178 @@ export default function AdventureHud({
   );
   const stages = getStageStatuses(repState, holdStage, completedHoldStages);
 
-  const stageItems: ReadonlyArray<{ label: string; status: StageStatus }> = [
-    { label: "90° Cloud Gate", status: stages.gate90 },
-    { label: "120° Star Canopy", status: stages.canopy120 },
-    { label: "Collect Star", status: stages.collect },
+  const stageItems: ReadonlyArray<{
+    id: string;
+    label: string;
+    shortLabel: string;
+    status: StageStatus;
+  }> = [
+    {
+      id: "gate90",
+      label: "Cloud Gate – 90°",
+      shortLabel: "90° Gate",
+      status: stages.gate90,
+    },
+    {
+      id: "canopy120",
+      label: "Star Canopy – 120°",
+      shortLabel: "120° Star",
+      status: stages.canopy120,
+    },
+    {
+      id: "collect",
+      label: "Collect Your Star",
+      shortLabel: "Collect",
+      status: stages.collect,
+    },
   ];
 
   return (
     <header className="adventure-hud">
-      <div className="adventure-hud-group">
+      {/* Left: Stars & Live Arm Angle */}
+      <div className="adventure-hud-group hud-left-group">
         <div className="hud-pill hud-stars-pill">
           <span className="hud-star-icon" aria-hidden="true">
             ⭐
           </span>
           <div className="hud-metric">
-            <span className="hud-metric-label">Magical Stars</span>
+            <span className="hud-metric-label">Stars</span>
             <span className="hud-metric-value">
               {clampedStars} / {targetStars}
             </span>
           </div>
-          <div className="hud-stars-row" aria-hidden="true">
-            {Array.from({ length: Math.max(0, targetStars) }, (_, idx) => (
-              <span
-                key={idx}
-                className={`hud-mini-star ${idx < clampedStars ? "collected" : ""}`}
-              >
-                ★
-              </span>
-            ))}
-          </div>
         </div>
 
-        <div className="hud-pill">
+        <div className="hud-pill hud-angle-pill">
           <div className="hud-metric">
-            <span className="hud-metric-label">Arm Angle</span>
+            <span className="hud-metric-label">Angle</span>
             <span className="hud-metric-value">{Math.round(currentAngle)}°</span>
           </div>
         </div>
       </div>
 
-      <div className="hud-pill hud-mission-pill">
-        <div className="hud-mission-header">
-          <span className="hud-mission-text">{promptText}</span>
-          <span className="hud-hold-timer">
-            {holdStage ? `${holdStage}° Hold: ` : "Hold: "}
-            {currentHoldSeconds.toFixed(1)} / 3.0s
-          </span>
-        </div>
-
-        <div className="hud-hold-track">
+      {/* Center: Compact Floating Instruction Card & Minimal Stage Indicator */}
+      <section
+        className={`hud-floating-guide is-${guide.tone} ${isHoldingTarget ? "is-holding-state" : ""}`}
+        aria-live="polite"
+        aria-label="Exercise instructions"
+      >
+        <div className="hud-guide-row">
           <div
-            className="hud-hold-fill"
-            style={{ width: `${safeProgress}%` }}
-          />
+            className={`hud-guide-badge ${isHoldingTarget ? "is-holding" : ""}`}
+            aria-hidden="true"
+          >
+            {isHoldingTarget ? (
+              <svg className="hud-ring-svg" viewBox="0 0 44 44">
+                <circle
+                  className="hud-ring-track"
+                  cx="22"
+                  cy="22"
+                  r={RING_RADIUS}
+                />
+                <circle
+                  className="hud-ring-progress"
+                  cx="22"
+                  cy="22"
+                  r={RING_RADIUS}
+                  transform="rotate(-90 22 22)"
+                  strokeDasharray={RING_CIRCUMFERENCE}
+                  strokeDashoffset={ringOffset}
+                />
+                <text x="22" y="26.5" className="hud-ring-text">
+                  {remainingHoldSeconds.toFixed(1)}s
+                </text>
+              </svg>
+            ) : (
+              <span className="hud-guide-icon">{guide.icon}</span>
+            )}
+          </div>
+
+          <div key={guide.headline} className="hud-guide-copy">
+            <strong className="hud-guide-headline">{guide.headline}</strong>
+            <span className="hud-guide-support">{guide.support}</span>
+          </div>
+
+          {isHoldingTarget && (
+            <div className="hud-hold-countdown" aria-label="Hold timer">
+              <strong className="hud-hold-countdown-time">
+                {remainingHoldSeconds.toFixed(1)}s
+              </strong>
+              <span className="hud-hold-countdown-sub">
+                {currentHoldSeconds.toFixed(1)} / 3.0s
+              </span>
+            </div>
+          )}
         </div>
 
-        <div className="hud-stage-steps" aria-label="Adventure stage progress">
-          {stageItems.map((item) => (
-            <span
-              key={item.label}
-              className={`hud-stage-chip is-${item.status}`}
-            >
-              <span aria-hidden="true">
-                {item.status === "done"
-                  ? "✓"
-                  : item.status === "active"
-                    ? "●"
-                    : "○"}
+        {/* Sleek integrated 3-stage stepper */}
+        <div className="hud-stage-stepper" aria-label="Exercise stage progress">
+          {stageItems.map((stage, idx) => (
+            <div key={stage.id} className="hud-stepper-item">
+              {idx > 0 && (
+                <span
+                  className={`hud-stepper-line ${
+                    stage.status !== "upcoming" ? "is-lit" : ""
+                  }`}
+                  aria-hidden="true"
+                />
+              )}
+              <span className={`hud-stage-pill is-${stage.status}`}>
+                <span className="hud-stage-dot" aria-hidden="true">
+                  {stage.status === "done" ? "✓" : idx + 1}
+                </span>
+                <span className="hud-stage-label-full">{stage.label}</span>
+                <span className="hud-stage-label-short">
+                  {stage.shortLabel}
+                </span>
               </span>
-              {item.label}
-            </span>
+            </div>
           ))}
         </div>
-      </div>
 
-      <div className="adventure-hud-group">
+        {/* Integrated thin hold progress track (visible during active hold) */}
+        {isHoldingTarget && (
+          <div className="hud-guide-bar" aria-hidden="true">
+            <div
+              className="hud-guide-bar-fill"
+              style={{ width: `${safeProgress}%` }}
+            />
+          </div>
+        )}
+      </section>
+
+      {/* Right: Game Controls */}
+      <div className="adventure-hud-group hud-right-group">
         <button
           type="button"
           className="hud-btn hud-btn-pause"
           onClick={onTogglePause}
+          aria-label={isPaused ? "Resume game" : "Pause game"}
         >
-          {isPaused ? "▶ Resume" : "⏸ Pause"}
+          <span aria-hidden="true">{isPaused ? "▶" : "⏸"}</span>
+          <span className="hud-btn-label">{isPaused ? "Resume" : "Pause"}</span>
         </button>
 
         <button
           type="button"
           className="hud-btn hud-btn-reset"
           onClick={onReset}
+          aria-label="Reset game"
         >
-          ↻ Reset
+          <span aria-hidden="true">↻</span>
+          <span className="hud-btn-label">Reset</span>
         </button>
 
         <button
           type="button"
           className="hud-btn"
           onClick={onToggleFullscreen}
+          aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
         >
-          {isFullscreen ? "✕ Exit" : "⛶ Fullscreen"}
+          <span aria-hidden="true">{isFullscreen ? "✕" : "⛶"}</span>
+          <span className="hud-btn-label">
+            {isFullscreen ? "Exit" : "Fullscreen"}
+          </span>
         </button>
       </div>
     </header>

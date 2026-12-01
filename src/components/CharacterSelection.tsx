@@ -133,6 +133,56 @@ function HeroPortrait({ isGirl }: { isGirl: boolean }) {
   );
 }
 
+function StepIllustration({ kind }: { kind: "raise" | "hold" | "lower" }) {
+  if (kind === "raise") {
+    return (
+      <svg className="step-icon-svg" viewBox="0 0 44 44" aria-hidden="true">
+        <circle cx="22" cy="22" r="20" fill="#38bdf8" fillOpacity="0.22" />
+        <path
+          d="M 22 32 L 22 13 M 15 20 L 22 12 L 29 20"
+          fill="none"
+          stroke="#67e8f9"
+          strokeWidth="3.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+  if (kind === "hold") {
+    return (
+      <svg className="step-icon-svg" viewBox="0 0 44 44" aria-hidden="true">
+        <circle cx="22" cy="22" r="20" fill="#fde047" fillOpacity="0.2" />
+        <circle
+          cx="22"
+          cy="22"
+          r="12"
+          fill="none"
+          stroke="#fde047"
+          strokeWidth="3.2"
+          strokeDasharray="56 18"
+        />
+        <text x="22" y="26" textAnchor="middle" fill="#ffffff" fontSize="11" fontWeight="900">
+          3s
+        </text>
+      </svg>
+    );
+  }
+  return (
+    <svg className="step-icon-svg" viewBox="0 0 44 44" aria-hidden="true">
+      <circle cx="22" cy="22" r="20" fill="#4ade80" fillOpacity="0.22" />
+      <path
+        d="M 22 12 L 22 30 M 15 23 L 22 31 L 29 23"
+        fill="none"
+        stroke="#86efac"
+        strokeWidth="3.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 const HERO_OPTIONS = [
   {
     id: "super-girl",
@@ -161,7 +211,7 @@ export default function CharacterSelection({
     <div className="adventure-overlay">
       <section className="adventure-card welcome-card" aria-label="Magical Adventure Welcome">
         <div className="welcome-header-row">
-          <span className="adventure-badge">Shoulder Mobility Quest</span>
+          <span className="adventure-badge">Shoulder Rehabilitation Game</span>
           <button
             type="button"
             className="hud-btn welcome-fs-btn"
@@ -176,13 +226,43 @@ export default function CharacterSelection({
         </h1>
 
         <p className="adventure-subtitle">
-          Raise your arm to guide your magical hero, collect stars and complete
-          your adventure.
+          Practice gentle shoulder lifts to guide your cartoon hero through an
+          enchanted forest, unlock sky gates, and collect magical stars!
         </p>
+
+        {/* Three Illustrated Exercise Instructions */}
+        <div className="welcome-section">
+          <span className="welcome-section-label">How to Play (3 Easy Steps)</span>
+          <div className="adventure-steps">
+            <div className="adventure-step">
+              <StepIllustration kind="raise" />
+              <span className="step-badge">1. RAISE</span>
+              <span>Slowly raise your selected arm to guide your hero.</span>
+            </div>
+
+            <div className="adventure-step">
+              <StepIllustration kind="hold" />
+              <span className="step-badge">2. HOLD</span>
+              <span>
+                Reach the Cloud Gate at 90° and hold for 3 seconds. Then reach
+                the Star Canopy at 120° and hold for 3 seconds.
+              </span>
+            </div>
+
+            <div className="adventure-step">
+              <StepIllustration kind="lower" />
+              <span className="step-badge">3. LOWER</span>
+              <span>
+                Slowly lower your arm below 90° to complete the repetition and
+                collect a star.
+              </span>
+            </div>
+          </div>
+        </div>
 
         {/* Hero Selection */}
         <div className="welcome-section">
-          <span className="welcome-section-label">1. Choose Your Hero</span>
+          <span className="welcome-section-label">Choose Your Hero</span>
           <div className="hero-grid" role="radiogroup" aria-label="Choose your hero">
             {HERO_OPTIONS.map((hero) => {
               const isSelected = selectedCharacter === hero.id;
@@ -205,10 +285,10 @@ export default function CharacterSelection({
           </div>
         </div>
 
-        {/* Left / Right Shoulder Selection */}
+        {/* Left / Right Arm Selection */}
         <div className="welcome-section">
-          <span className="welcome-section-label">2. Select Shoulder Side</span>
-          <div className="shoulder-selector" role="radiogroup" aria-label="Select shoulder side">
+          <span className="welcome-section-label">Choose Your Exercise Arm</span>
+          <div className="shoulder-selector" role="radiogroup" aria-label="Choose your exercise arm">
             <button
               type="button"
               role="radio"
@@ -219,7 +299,7 @@ export default function CharacterSelection({
               <span className="shoulder-choice-indicator" aria-hidden="true">
                 {selectedSide === "left" ? "✓" : "○"}
               </span>
-              Left Shoulder
+              Left Arm
             </button>
 
             <button
@@ -232,25 +312,19 @@ export default function CharacterSelection({
               <span className="shoulder-choice-indicator" aria-hidden="true">
                 {selectedSide === "right" ? "✓" : "○"}
               </span>
-              Right Shoulder
+              Right Arm
             </button>
           </div>
         </div>
 
-        {/* How Movement Controls the Hero */}
-        <div className="adventure-steps">
-          <div className="adventure-step">
-            <strong>Raise to 90°</strong>
-            <span>Lifts your hero to the Cloud Gate (hold 3s)</span>
-          </div>
-          <div className="adventure-step">
-            <strong>Soar to 120°</strong>
-            <span>Reaches the Star Canopy (hold 3s)</span>
-          </div>
-          <div className="adventure-step">
-            <strong>Lower Arm</strong>
-            <span>Swoops down to collect +1 Magical Star</span>
-          </div>
+        {/* Simple Camera Positioning Tip */}
+        <div className="welcome-camera-tip" role="note">
+          <span className="camera-tip-icon" aria-hidden="true">📷</span>
+          <span>
+            <strong>Camera Setup:</strong> Sit or stand facing your camera so
+            your shoulders, raised arm, and hips fit comfortably in view. Camera
+            permission starts when you click Start Adventure.
+          </span>
         </div>
 
         <button

@@ -133,8 +133,7 @@ http://localhost:5173
 
 ## 🌐 Live Demo
 
-[Shoulder Arc – Live Application]
-
+[Shoulder Arc – Live Application]https://shoulder-arc-rehabilitation.vercel.app/
 ## 🔮 Future Improvements
 
 - Exercise performance history.

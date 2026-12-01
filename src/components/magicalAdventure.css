@@ -54,51 +54,50 @@
 .adventure-hud {
   position: relative;
   z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
   gap: 12px;
-  padding: 12px 16px;
+  padding: 10px 14px;
   pointer-events: none;
 }
 
 .adventure-hud-group {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   pointer-events: auto;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 .hud-pill {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 14px;
+  gap: 8px;
+  padding: 7px 12px;
   border-radius: 16px;
-  background: rgba(15, 23, 55, 0.88);
-  border: 2px solid rgba(255, 255, 255, 0.24);
-  box-shadow: 0 8px 20px rgba(10, 15, 40, 0.32);
+  background: rgba(15, 23, 55, 0.78);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 6px 16px rgba(10, 15, 40, 0.24);
 }
 
 .hud-stars-pill {
-  border-color: rgba(250, 204, 21, 0.6);
+  border-color: rgba(250, 204, 21, 0.45);
 }
 
 .hud-star-icon {
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1;
-  filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.8));
 }
 
 .hud-metric {
   display: flex;
   flex-direction: column;
-  line-height: 1.15;
+  line-height: 1.1;
 }
 
 .hud-metric-label {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -106,113 +105,286 @@
 }
 
 .hud-metric-value {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 800;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+/* Compact Floating Instruction Card */
+
+.hud-floating-guide {
+  justify-self: center;
+  width: min(460px, 100%);
+  position: relative;
+  overflow: hidden;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 14px;
+  border-radius: 20px;
+  background: rgba(15, 23, 55, 0.76);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 8px 20px rgba(10, 15, 40, 0.26);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.hud-floating-guide.is-hold90 {
+  border-color: rgba(103, 232, 249, 0.85);
+}
+
+.hud-floating-guide.is-hold120,
+.hud-floating-guide.is-done {
+  border-color: rgba(253, 224, 71, 0.88);
+}
+
+.hud-floating-guide.is-holding-state {
+  width: min(500px, 100%);
+  background: rgba(11, 19, 48, 0.9);
+  box-shadow: 0 10px 24px rgba(10, 15, 40, 0.36);
+}
+
+.hud-floating-guide.is-lower {
+  border-color: rgba(74, 222, 128, 0.75);
+}
+
+.hud-guide-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.hud-guide-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.hud-guide-badge.is-holding {
+  width: 48px;
+  height: 48px;
+  background: transparent;
+}
+
+.hud-guide-icon {
+  font-size: 21px;
+  line-height: 1;
+}
+
+.hud-ring-svg {
+  width: 40px;
+  height: 40px;
+  display: block;
+}
+
+.hud-guide-badge.is-holding .hud-ring-svg {
+  width: 48px;
+  height: 48px;
+}
+
+.hud-ring-track {
+  fill: rgba(15, 23, 55, 0.7);
+  stroke: rgba(255, 255, 255, 0.25);
+  stroke-width: 4.2;
+}
+
+.hud-ring-progress {
+  fill: none;
+  stroke: #fde047;
+  stroke-width: 4.2;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.12s linear;
+}
+
+.hud-floating-guide.is-hold90 .hud-ring-progress {
+  stroke: #67e8f9;
+}
+
+.hud-ring-text {
+  fill: #ffffff;
+  font-size: 11.5px;
+  font-weight: 900;
+  text-anchor: middle;
+}
+
+.hud-guide-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  animation: hud-prompt-enter 0.2s ease;
+}
+
+@keyframes hud-prompt-enter {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hud-guide-headline {
+  font-size: clamp(15px, 1.85vw, 19px);
+  font-weight: 800;
+  line-height: 1.2;
   color: #ffffff;
 }
 
-.hud-stars-row {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-}
-
-.hud-mini-star {
-  font-size: 14px;
-  line-height: 1;
-  opacity: 0.28;
-  filter: grayscale(1);
-  transition: transform 0.25s ease, opacity 0.25s ease, filter 0.25s ease;
-}
-
-.hud-mini-star.collected {
-  opacity: 1;
-  filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.85));
-  transform: scale(1.1);
-}
-
-/* Center Instruction & Hold Meter */
-
-.hud-mission-pill {
-  flex: 1 1 280px;
-  max-width: 440px;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 6px;
-  padding: 10px 16px;
-}
-
-.hud-mission-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.hud-mission-text {
-  font-size: 14px;
-  font-weight: 800;
-  color: #fef08a;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-}
-
-.hud-hold-timer {
+.hud-guide-support {
   font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #fde68a;
+}
+
+.hud-floating-guide.is-holding-state .hud-guide-support {
+  font-size: clamp(14px, 1.55vw, 16px);
   font-weight: 700;
-  color: #bae6fd;
-  white-space: nowrap;
+  line-height: 1.3;
+  color: #fef9c3;
 }
 
-.hud-hold-track {
-  width: 100%;
-  height: 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.18);
-  overflow: hidden;
-}
-
-.hud-hold-fill {
-  height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #34d399 0%, #38bdf8 55%, #fde047 100%);
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
-  transition: width 0.12s linear;
-}
-
-.hud-stage-steps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.hud-stage-chip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 4px 6px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.08);
-  color: #cbd5e1;
-  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-}
-
-.hud-stage-chip.is-active {
-  background: rgba(56, 189, 248, 0.22);
-  border-color: rgba(103, 232, 249, 0.8);
+.hud-floating-guide.is-hold90.is-holding-state .hud-guide-support {
   color: #e0f2fe;
 }
 
-.hud-stage-chip.is-done {
-  background: rgba(34, 197, 94, 0.24);
-  border-color: rgba(74, 222, 128, 0.8);
-  color: #dcfce7;
+.hud-hold-countdown {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1.5px solid rgba(253, 224, 71, 0.65);
+  line-height: 1.1;
+}
+
+.hud-floating-guide.is-hold90 .hud-hold-countdown {
+  border-color: rgba(103, 232, 249, 0.75);
+}
+
+.hud-hold-countdown-time {
+  font-size: 18px;
+  font-weight: 900;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.hud-hold-countdown-sub {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+
+/* Compact 3-Stage Progress Stepper */
+
+.hud-stage-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.hud-stepper-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.hud-stepper-line {
+  width: 12px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
+  transition: background 0.2s ease;
+}
+
+.hud-stepper-line.is-lit {
+  background: #4ade80;
+}
+
+.hud-stage-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.08);
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.hud-stage-dot {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 900;
+  background: rgba(255, 255, 255, 0.16);
+  color: #e2e8f0;
+  flex-shrink: 0;
+}
+
+.hud-stage-pill.is-active {
+  background: rgba(56, 189, 248, 0.28);
+  color: #ffffff;
+}
+
+.hud-stage-pill.is-active .hud-stage-dot {
+  background: #38bdf8;
+  color: #082f49;
+}
+
+.hud-stage-pill.is-done {
+  background: rgba(34, 197, 94, 0.22);
+  color: #bbf7d0;
+}
+
+.hud-stage-pill.is-done .hud-stage-dot {
+  background: #22c55e;
+  color: #052e16;
+}
+
+.hud-stage-label-short {
+  display: none;
+}
+
+/* Integrated Thin Hold Bar */
+
+.hud-guide-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.hud-guide-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8, #fde047);
+  transition: width 0.12s linear;
 }
 
 /* HUD Buttons */
@@ -221,16 +393,22 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 10px 14px;
+  gap: 5px;
+  min-height: 40px;
+  padding: 8px 13px;
   border-radius: 14px;
-  border: 2px solid rgba(255, 255, 255, 0.24);
-  background: rgba(15, 23, 55, 0.88);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  background: rgba(15, 23, 55, 0.84);
   color: #ffffff;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
   transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.magical-adventure button:focus-visible {
+  outline: 3px solid #fde047;
+  outline-offset: 2px;
 }
 
 .magical-adventure .hud-btn:hover {
@@ -633,22 +811,51 @@
   padding: 12px 10px;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
 }
 
-.adventure-step strong {
-  font-size: 13px;
+.step-icon-svg {
+  width: 36px;
+  height: 36px;
+  display: block;
+}
+
+.step-badge {
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
   color: #fde047;
 }
 
-.adventure-step span {
+.adventure-step span:last-child {
   font-size: 12px;
-  color: #e2e8f0;
-  line-height: 1.35;
+  color: #f1f5f9;
+  line-height: 1.4;
+}
+
+.welcome-camera-tip {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 14px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(103, 232, 249, 0.38);
+  color: #e0f2fe;
+  font-size: 12.5px;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.camera-tip-icon {
+  font-size: 18px;
+  flex-shrink: 0;
 }
 
 .adventure-side-picker {
@@ -684,9 +891,92 @@
   box-shadow: 0 14px 30px rgba(249, 115, 22, 0.55);
 }
 
+.pause-menu-card {
+  width: min(480px, 100%);
+}
+
+.pause-menu-actions {
+  width: 100%;
+  max-width: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.pause-resume-btn {
+  width: 100%;
+}
+
+.pause-menu-secondary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.magical-adventure .adventure-secondary-btn {
+  min-height: 46px;
+  padding: 11px 16px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.magical-adventure .adventure-secondary-btn:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.magical-adventure .adventure-exit-btn {
+  background: rgba(239, 68, 68, 0.22);
+  border-color: rgba(252, 165, 165, 0.65);
+  color: #fee2e2;
+}
+
+.magical-adventure .adventure-exit-btn:hover {
+  background: rgba(239, 68, 68, 0.36);
+  border-color: #fecaca;
+}
+
+.exit-confirm-card {
+  width: min(490px, 100%);
+}
+
+.exit-confirm-card .adventure-title {
+  font-size: clamp(22px, 3.4vw, 30px);
+  line-height: 1.2;
+}
+
+.exit-confirm-note {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #bae6fd;
+}
+
+.exit-confirm-actions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.exit-continue-btn {
+  padding: 12px 18px !important;
+  font-size: 15px !important;
+}
+
 .adventure-reward-toast {
   position: absolute;
-  top: 88px;
+  bottom: 24px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 15;
@@ -717,17 +1007,26 @@
    RESPONSIVE ADJUSTMENTS (TABLET & MOBILE)
    ========================================= */
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   .adventure-hud {
-    flex-wrap: wrap;
-    padding: 10px 12px;
+    grid-template-columns: auto 1fr;
     gap: 8px;
+    padding: 8px 10px;
   }
 
-  .hud-mission-pill {
+  .hud-left-group {
+    order: 1;
+  }
+
+  .hud-right-group {
+    order: 2;
+    justify-self: end;
+  }
+
+  .hud-floating-guide {
     order: 3;
-    flex: 1 1 100%;
-    max-width: none;
+    grid-column: 1 / -1;
+    width: min(460px, 100%);
   }
 
   .camera-pip {
@@ -738,26 +1037,84 @@
 }
 
 @media (max-width: 600px) {
-  .hud-stars-row {
-    display: none;
+  .hud-pill {
+    padding: 6px 9px;
+    gap: 6px;
   }
 
-  .hud-pill {
-    padding: 7px 10px;
+  .hud-star-icon {
+    font-size: 17px;
   }
 
   .hud-metric-value {
-    font-size: 15px;
-  }
-
-  .hud-stage-chip {
-    font-size: 10px;
-    padding: 3px 4px;
+    font-size: 14px;
   }
 
   .magical-adventure .hud-btn {
-    padding: 8px 10px;
+    padding: 7px 10px;
     font-size: 12px;
+  }
+
+  .hud-btn-label {
+    display: none;
+  }
+
+  .hud-floating-guide {
+    padding: 8px 11px;
+    gap: 6px;
+  }
+
+  .hud-guide-badge,
+  .hud-ring-svg {
+    width: 34px;
+    height: 34px;
+  }
+
+  .hud-guide-badge.is-holding,
+  .hud-guide-badge.is-holding .hud-ring-svg {
+    width: 40px;
+    height: 40px;
+  }
+
+  .hud-guide-icon {
+    font-size: 18px;
+  }
+
+  .hud-guide-headline {
+    font-size: 15px;
+  }
+
+  .hud-guide-support {
+    font-size: 11px;
+  }
+
+  .hud-floating-guide.is-holding-state .hud-guide-support {
+    font-size: 13px;
+  }
+
+  .hud-hold-countdown {
+    padding: 4px 8px;
+  }
+
+  .hud-hold-countdown-time {
+    font-size: 15px;
+  }
+
+  .hud-stage-label-full {
+    display: none;
+  }
+
+  .hud-stage-label-short {
+    display: inline;
+  }
+
+  .hud-stepper-line {
+    width: 8px;
+  }
+
+  .hud-stage-pill {
+    padding: 3px 7px;
+    font-size: 10.5px;
   }
 
   .adventure-steps {
@@ -774,7 +1131,8 @@
     height: 62px;
   }
 
-  .shoulder-selector {
+  .shoulder-selector,
+  .exit-confirm-actions {
     grid-template-columns: 1fr;
   }
 
@@ -783,7 +1141,7 @@
   }
 
   .adventure-reward-toast {
-    top: 124px;
+    bottom: 168px;
     font-size: 15px;
     padding: 10px 18px;
   }

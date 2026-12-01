@@ -43,6 +43,7 @@ export default function MagicalAdventureGame({
   const gameRef = useRef<HTMLDivElement>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [rewardMessage, setRewardMessage] = useState("");
+  const [showExitConfirm, setShowExitConfirm] = useState(false);
   const lastRewardedRepRef = useRef(0);
 
   const repCount = analytics?.repCount ?? 0;
@@ -88,6 +89,33 @@ export default function MagicalAdventureGame({
     };
   }, []);
 
+  useEffect(() => {
+    if (!isPaused || !isExerciseStarted) {
+      setShowExitConfirm(false);
+    }
+  }, [isPaused, isExerciseStarted]);
+
+  useEffect(() => {
+    if (!showExitConfirm) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setShowExitConfirm(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [showExitConfirm]);
+
+  const handleContinuePlaying = () => {
+    setShowExitConfirm(false);
+    onTogglePause();
+  };
+
+  const handleConfirmExit = () => {
+    setShowExitConfirm(false);
+    onResetExercise();
+  };
+
   const toggleFullscreen = async () => {
     try {
       if (!document.fullscreenElement) {
@@ -108,6 +136,7 @@ export default function MagicalAdventureGame({
         targetReps={targetReps}
         repState={repState}
         holdStage={holdStage}
+        completedHoldStages={completedHoldStages}
         holdProgressPercent={holdProgressPercent}
         selectedCharacter={selectedCharacter}
         isPaused={isPaused}
@@ -163,23 +192,84 @@ export default function MagicalAdventureGame({
 
       {isExerciseStarted && isPaused && (
         <div className="adventure-overlay">
-          <div className="adventure-card">
-            <span className="adventure-badge">Resting</span>
-            <h2 className="adventure-title">
-              Adventure <span>Paused</span>
-            </h2>
-            <p className="adventure-subtitle">
-              Take a comfortable breather. Your collected stars ({repCount} /{" "}
-              {targetReps}) are safe!
-            </p>
-            <button
-              type="button"
-              className="adventure-primary-btn"
-              onClick={onTogglePause}
+          {!showExitConfirm ? (
+            <div
+              className="adventure-card pause-menu-card"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="pause-dialog-title"
             >
-              ▶ Resume Adventure
-            </button>
-          </div>
+              <span className="adventure-badge">Resting</span>
+              <h2 id="pause-dialog-title" className="adventure-title">
+                Adventure <span>Paused</span>
+              </h2>
+              <p className="adventure-subtitle">
+                Take a comfortable breather. Your collected stars ({repCount} /{" "}
+                {targetReps}) are safe!
+              </p>
+
+              <div className="pause-menu-actions">
+                <button
+                  type="button"
+                  className="adventure-primary-btn pause-resume-btn"
+                  onClick={onTogglePause}
+                >
+                  ▶ Resume Adventure
+                </button>
+
+                <div className="pause-menu-secondary">
+                  <button
+                    type="button"
+                    className="adventure-secondary-btn"
+                    onClick={onResetExercise}
+                  >
+                    ↻ Restart
+                  </button>
+
+                  <button
+                    type="button"
+                    className="adventure-secondary-btn adventure-exit-btn"
+                    onClick={() => setShowExitConfirm(true)}
+                  >
+                    ✕ Exit
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div
+              className="adventure-card exit-confirm-card"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="exit-confirm-title"
+            >
+              <span className="adventure-badge">Leave Adventure</span>
+              <h2 id="exit-confirm-title" className="adventure-title">
+                Are you sure you want to leave this <span>adventure?</span>
+              </h2>
+              <p className="exit-confirm-note">
+                Your saved repetition history will be kept safely.
+              </p>
+
+              <div className="exit-confirm-actions">
+                <button
+                  type="button"
+                  className="adventure-primary-btn exit-continue-btn"
+                  onClick={handleContinuePlaying}
+                >
+                  Continue Playing
+                </button>
+
+                <button
+                  type="button"
+                  className="adventure-secondary-btn adventure-exit-btn"
+                  onClick={handleConfirmExit}
+                >
+                  Exit Adventure
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
