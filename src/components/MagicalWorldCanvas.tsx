@@ -1,4 +1,5 @@
 import { useEffect, useRef, type RefObject } from "react";
+import { playStarCelebrationSound } from "./magicalWorld/celebrationAudio";
 import {
   drawMagicalStarCollectible,
   drawMagneticBeam,
@@ -24,6 +25,8 @@ interface MagicalWorldCanvasProps {
   selectedCharacter: string | null;
   isPaused: boolean;
   isPlaying: boolean;
+  isPostRepCelebration?: boolean;
+  isCameraPreviewOpen?: boolean;
 }
 
 function getHeroSpeechText(
@@ -32,6 +35,7 @@ function getHeroSpeechText(
   repState: ShoulderRepState,
   holdStage: ShoulderHoldStage,
   completedHoldStages: number[],
+  repCount: number,
   showPostRepMessage: boolean,
 ): string | undefined {
   if (!isPlaying || isPaused) return undefined;
@@ -41,21 +45,30 @@ function getHeroSpeechText(
 
   if (
     repState === "completed" ||
-    (showPostRepMessage && !has90 && !has120 && holdStage === null && repState !== "raising")
+    (repCount > 0 &&
+      showPostRepMessage &&
+      !has90 &&
+      !has120 &&
+      holdStage === null &&
+      repState !== "raising")
   ) {
-    return "Wonderful! You collected a star! Let's go again!";
+    return "Amazing! You collected a star! Let's go again!";
   }
 
   if (has90 && has120) {
-    return "Amazing! Now slowly lower your arm below 90° to collect your star!";
+    return "Wonderful! Slowly lower your arm below 90° to collect your star!";
   }
 
   if (holdStage === 120) {
-    return "Excellent! Keep holding your arm steady!";
+    return "Excellent! Keep holding steady. You're almost there!";
   }
 
   if (has90) {
-    return "Great job! Now raise your arm higher to the Star Canopy at 120°!";
+    return "Amazing! Now raise your arm higher to the Star Canopy at 120°!";
+  }
+
+  if (holdStage === 90) {
+    return "Excellent! Keep your arm steady. You're doing great!";
   }
 
   return "Slowly raise your arm to the Cloud Gate!";
@@ -86,6 +99,8 @@ export default function MagicalWorldCanvas({
   selectedCharacter,
   isPaused,
   isPlaying,
+  isPostRepCelebration = false,
+  isCameraPreviewOpen = true,
 }: MagicalWorldCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const poolRef = useRef<MagicalEffectPool | null>(null);
@@ -103,6 +118,8 @@ export default function MagicalWorldCanvas({
     selectedCharacter,
     isPaused,
     isPlaying,
+    isPostRepCelebration,
+    isCameraPreviewOpen,
     shouldAnimate,
   });
 
@@ -115,12 +132,15 @@ export default function MagicalWorldCanvas({
     selectedCharacter,
     isPaused,
     isPlaying,
+    isPostRepCelebration,
+    isCameraPreviewOpen,
     shouldAnimate,
   };
 
   const prevRepCountRef = useRef(repCount);
-  const postRepTimerRef = useRef(0);
   const starPosRef = useRef({ x: 480, y: 180, initialized: false });
+  const heroPosRef = useRef({ x: 160, y: 380 });
+  const heroCelebrationRef = useRef({ active: false, elapsed: 0, duration: 1.35 });
   const respawnTimerRef = useRef(1);
   const flyingStarRef = useRef<FlyingStarFlight>({
     active: false,
@@ -136,38 +156,48 @@ export default function MagicalWorldCanvas({
 
   const syncLoopRef = useRef<(() => void) | null>(null);
 
-  // Launch star-to-HUD flight and burst ONLY when ShoulderArcTracker confirms a completed rep
+  // Launch hero celebration, star flight, burst & chime ONLY when ShoulderArcTracker confirms a completed rep
   useEffect(() => {
     if (repCount === 0) {
       prevRepCountRef.current = 0;
-      postRepTimerRef.current = 0;
+      heroCelebrationRef.current.active = false;
+      heroCelebrationRef.current.elapsed = 0;
       flyingStarRef.current.active = false;
       respawnTimerRef.current = 1;
+      poolRef.current?.clearTransientEffects();
       return;
     }
 
     if (repCount > prevRepCountRef.current) {
-      postRepTimerRef.current = 2.4;
       const origin = starPosRef.current;
+      const hero = heroPosRef.current;
       poolRef.current?.spawnCollectionBurst(origin.x, origin.y, 24);
+      poolRef.current?.spawnCollectionBurst(hero.x, hero.y - 10, 14);
+
+      heroCelebrationRef.current.active = true;
+      heroCelebrationRef.current.elapsed = 0;
 
       const flight = flyingStarRef.current;
       flight.active = true;
       flight.elapsed = 0;
-      flight.duration = 0.72;
+      flight.duration = 0.78;
       flight.startX = origin.x;
       flight.startY = origin.y;
       flight.endX = 72;
       flight.endY = 36;
-      flight.ctrlX = (origin.x + 72) * 0.5;
-      flight.ctrlY = Math.min(origin.y, 36) - 65;
+      flight.ctrlX = Math.max(84, (origin.x + hero.x) * 0.5);
+      flight.ctrlY = Math.min(origin.y, hero.y) - 55;
 
       starPosRef.current.initialized = false;
       respawnTimerRef.current = -0.35;
+
+      if (targetReps <= 0 || repCount < targetReps) {
+        playStarCelebrationSound();
+      }
     }
 
     prevRepCountRef.current = repCount;
-  }, [repCount]);
+  }, [repCount, targetReps]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -204,7 +234,10 @@ export default function MagicalWorldCanvas({
       const { width, height } = caches;
       const timeSec = frozenTime / 1000;
       const snapshot = stateRef.current;
-      const heroX = Math.max(96, width * 0.26);
+      const heroX =
+        width < 600
+          ? Math.max(88, width * 0.24)
+          : Math.max(96, width * 0.26);
 
       if (advanceSimulation && snapshot.isPlaying && !snapshot.isPaused) {
         scrollDistance += dt * 115;
@@ -251,6 +284,8 @@ export default function MagicalWorldCanvas({
 
       // 2. Hero Position
       const heroY = minY - liftRatio * (minY - maxY);
+      heroPosRef.current.x = heroX;
+      heroPosRef.current.y = heroY;
       const verticalVelocity =
         !advanceSimulation || prevHeroY === 0 || dt <= 0
           ? 0
@@ -278,7 +313,10 @@ export default function MagicalWorldCanvas({
       }
 
       // 3. Collectible Magical Star
-      const baseStarX = Math.min(width * 0.62, width - 84);
+      const baseStarX =
+        width < 600
+          ? Math.max(220, width - 68)
+          : Math.min(width * 0.62, width - 84);
       const baseStarY = y120 + Math.sin(timeSec * 3.1) * 7;
 
       let desiredStarX = baseStarX;
@@ -331,14 +369,6 @@ export default function MagicalWorldCanvas({
         starAlpha,
       );
 
-      if (advanceSimulation && postRepTimerRef.current > 0) {
-        if (snapshot.repState === "raising" || snapshot.holdStage !== null) {
-          postRepTimerRef.current = 0;
-        } else {
-          postRepTimerRef.current = Math.max(0, postRepTimerRef.current - dt);
-        }
-      }
-
       // 4. Original Cartoon Hero + Calm Encouragement Bubble
       const speechText = getHeroSpeechText(
         snapshot.isPlaying,
@@ -346,7 +376,8 @@ export default function MagicalWorldCanvas({
         snapshot.repState,
         snapshot.holdStage,
         snapshot.completedHoldStages,
-        postRepTimerRef.current > 0,
+        snapshot.repCount,
+        snapshot.isPostRepCelebration,
       );
 
       if (speechText !== lastSpeechText) {
@@ -358,6 +389,22 @@ export default function MagicalWorldCanvas({
 
       const speechAlpha = advanceSimulation ? speechTransition : 1;
       const speechScale = 0.94 + 0.06 * speechAlpha;
+
+      const heroCelebrate = heroCelebrationRef.current;
+      let celebrationProgress = 0;
+      if (heroCelebrate.active) {
+        if (advanceSimulation) {
+          heroCelebrate.elapsed += dt;
+        }
+        celebrationProgress = Math.min(
+          1,
+          heroCelebrate.elapsed / heroCelebrate.duration,
+        );
+        if (advanceSimulation && celebrationProgress >= 1) {
+          heroCelebrate.active = false;
+          celebrationProgress = 0;
+        }
+      }
 
       drawMagicalHero(ctx, {
         x: heroX,
@@ -374,6 +421,8 @@ export default function MagicalWorldCanvas({
         speechScale,
         canvasWidth: width,
         canvasHeight: height,
+        cameraPreviewOpen: snapshot.isCameraPreviewOpen,
+        celebrationProgress,
       });
 
       // 5. Flying Earned Star Animation

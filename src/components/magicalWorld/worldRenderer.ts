@@ -254,23 +254,68 @@ function drawDirectionCue(
 
   ctx.save();
   ctx.translate(x, y + bob);
-  ctx.strokeStyle = color;
-  ctx.fillStyle = color;
-  ctx.lineWidth = 3;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
+  // Dark outer stroke so arrow stays crisp over bright clouds
+  ctx.strokeStyle = "#1e1b4b";
+  ctx.lineWidth = 6.5;
   ctx.beginPath();
-  ctx.moveTo(0, -10 * dir);
+  ctx.moveTo(0, -11 * dir);
   ctx.lineTo(0, 10 * dir);
   ctx.stroke();
 
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 3.5;
   ctx.beginPath();
-  ctx.moveTo(-7, 2 * dir);
-  ctx.lineTo(0, 11 * dir);
-  ctx.lineTo(7, 2 * dir);
+  ctx.moveTo(0, -11 * dir);
+  ctx.lineTo(0, 10 * dir);
+  ctx.stroke();
+
+  ctx.strokeStyle = "#1e1b4b";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-8, 2 * dir);
+  ctx.lineTo(0, 12 * dir);
+  ctx.lineTo(8, 2 * dir);
   ctx.closePath();
   ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+/**
+ * Draws a legible pill badge for altitude stage labels (90° Cloud Gate / 120° Star Canopy).
+ */
+function drawStagePillLabel(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  text: string,
+  bgColor: string,
+  textColor: string,
+  borderColor: string,
+): void {
+  ctx.save();
+  ctx.font = "800 12.5px system-ui, sans-serif";
+  const padX = 10;
+  const textW = ctx.measureText(text).width;
+  const pillW = textW + padX * 2;
+  const pillH = 24;
+  const topY = y - pillH - 6;
+
+  ctx.fillStyle = bgColor;
+  ctx.strokeStyle = borderColor;
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.roundRect(x, topY, pillW, pillH, 999);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = textColor;
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, x + padX, topY + pillH / 2 + 0.5);
   ctx.restore();
 }
 
@@ -396,17 +441,19 @@ function drawCloudGate(
     drawDirectionCue(ctx, gateX - 72, y90 + 18, "up", "#67e8f9", timeSec);
   }
 
-  // Clean Cloud Gate Label
-  ctx.font = "800 12px system-ui, sans-serif";
-  ctx.fillStyle = isHolding90
-    ? "#a5f3fc"
-    : isCompleted
-      ? "#86efac"
-      : "#e0f2fe";
-  ctx.fillText(
+  // Clean Cloud Gate Pill Label
+  drawStagePillLabel(
+    ctx,
+    18,
+    y90,
     isCompleted ? "90° Cloud Gate ✓" : "90° Cloud Gate",
-    24,
-    y90 - 8,
+    isCompleted
+      ? "rgba(22, 163, 74, 0.9)"
+      : isHolding90
+        ? "rgba(6, 182, 212, 0.94)"
+        : "rgba(15, 23, 55, 0.78)",
+    "#ffffff",
+    isCompleted ? "#86efac" : "#67e8f9",
   );
 }
 
@@ -484,16 +531,18 @@ function drawStarCanopy(
     );
   }
 
-  ctx.font = "800 12px system-ui, sans-serif";
-  ctx.fillStyle = has120
-    ? "#86efac"
-    : isHolding120 || isActiveTarget
-      ? "#fef08a"
-      : "rgba(255, 255, 255, 0.62)";
-  ctx.fillText(
+  drawStagePillLabel(
+    ctx,
+    18,
+    y120,
     has120 ? "120° Star Canopy ✓" : "120° Star Canopy",
-    24,
-    y120 - 8,
+    has120
+      ? "rgba(22, 163, 74, 0.9)"
+      : isHolding120 || isActiveTarget
+        ? "rgba(234, 179, 8, 0.95)"
+        : "rgba(15, 23, 55, 0.65)",
+    isHolding120 || (isActiveTarget && !has120) ? "#0f172a" : "#ffffff",
+    has120 ? "#86efac" : isHolding120 || isActiveTarget ? "#fef08a" : "rgba(255,255,255,0.35)",
   );
 }
 
@@ -674,8 +723,20 @@ export function drawStorybookWorld(
   }
 
   // 10. Interactive 90° Cloud Gate & 120° Star Canopy
-  const minY = groundY - 40;
-  const maxY = Math.max(96, height * 0.18);
+  const rawMinY =
+    width < 720
+      ? Math.min(groundY - 40, height - 158)
+      : width < 901
+        ? Math.min(groundY - 40, height - 148)
+        : groundY - 40;
+  const minY = Math.max(140, rawMinY);
+  const desiredMaxY =
+    width < 720
+      ? Math.max(204, height * 0.255)
+      : width < 901
+        ? Math.max(122, height * 0.18)
+        : Math.max(96, height * 0.18);
+  const maxY = Math.min(desiredMaxY, Math.max(88, minY - 120));
   const yForAngle = (deg: number) =>
     minY - Math.min(Math.max(deg / stage.maxVisualAngle, 0), 1) * (minY - maxY);
 

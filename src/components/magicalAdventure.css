@@ -15,6 +15,13 @@
   background: #0b132b;
 }
 
+.magical-adventure,
+.magical-adventure *,
+.magical-adventure *::before,
+.magical-adventure *::after {
+  box-sizing: border-box;
+}
+
 .magical-adventure {
   position: relative;
   width: 100%;
@@ -48,16 +55,16 @@
 }
 
 /* =========================================
-   TOP ARCADE HUD
+   SLIM TOP UTILITY BAR
    ========================================= */
 
-.adventure-hud {
+.adventure-hud-bar {
   position: relative;
   z-index: 10;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 12px;
+  align-items: center;
+  gap: 10px;
   padding: 10px 14px;
   pointer-events: none;
 }
@@ -76,13 +83,13 @@
   gap: 8px;
   padding: 7px 12px;
   border-radius: 16px;
-  background: rgba(15, 23, 55, 0.78);
-  border: 1.5px solid rgba(255, 255, 255, 0.18);
-  box-shadow: 0 6px 16px rgba(10, 15, 40, 0.24);
+  background: rgba(15, 23, 55, 0.84);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 6px 16px rgba(10, 15, 40, 0.26);
 }
 
 .hud-stars-pill {
-  border-color: rgba(250, 204, 21, 0.45);
+  border-color: rgba(250, 204, 21, 0.55);
 }
 
 .hud-star-icon {
@@ -111,103 +118,207 @@
   white-space: nowrap;
 }
 
-/* Compact Floating Instruction Card */
+/* Compact 3-Stage Stepper inside Top Bar */
 
-.hud-floating-guide {
+.hud-top-stepper {
   justify-self: center;
-  width: min(460px, 100%);
-  position: relative;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 55, 0.8);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 6px 16px rgba(10, 15, 40, 0.22);
+}
+
+.hud-stepper-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.hud-stepper-line {
+  width: 12px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.22);
+  flex-shrink: 0;
+  transition: background 0.2s ease;
+}
+
+.hud-stepper-line.is-lit {
+  background: #22c55e;
+}
+
+.hud-stage-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: rgba(226, 232, 240, 0.8);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid transparent;
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.hud-stage-dot {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 900;
+  background: rgba(255, 255, 255, 0.18);
+  color: #f8fafc;
+  flex-shrink: 0;
+}
+
+.hud-stage-pill.is-active {
+  padding: 5px 13px;
+  font-size: 12.5px;
+  font-weight: 900;
+  background: linear-gradient(135deg, #0ea5e9, #2563eb);
+  color: #ffffff;
+  border-color: #bae6fd;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35), 0 4px 12px rgba(14, 165, 233, 0.45);
+  transform: scale(1.04);
+}
+
+.hud-stage-pill.is-active .hud-stage-dot {
+  background: #ffffff;
+  color: #0369a1;
+}
+
+.hud-stage-pill.is-done {
+  background: #16a34a;
+  color: #ffffff;
+  border-color: rgba(187, 247, 208, 0.55);
+}
+
+.hud-stage-pill.is-done .hud-stage-dot {
+  background: #ffffff;
+  color: #15803d;
+}
+
+.hud-stage-label-short {
+  display: none;
+}
+
+/* =========================================
+   BOTTOM-CENTER INSTRUCTION BANNER
+   ========================================= */
+
+.hud-bottom-guide {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: 11;
+  width: min(560px, calc(100% - 432px));
+  min-width: 360px;
   overflow: hidden;
   pointer-events: auto;
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  padding: 9px 14px;
-  border-radius: 20px;
-  background: rgba(15, 23, 55, 0.76);
-  border: 1.5px solid rgba(255, 255, 255, 0.18);
-  box-shadow: 0 8px 20px rgba(10, 15, 40, 0.26);
-  transition: border-color 0.2s ease, background 0.2s ease;
+  padding: 12px 18px 14px;
+  border-radius: 22px;
+  background: #ffffff;
+  border: 2.5px solid #60a5fa;
+  box-shadow: 0 12px 30px rgba(10, 15, 40, 0.42);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.hud-floating-guide.is-hold90 {
-  border-color: rgba(103, 232, 249, 0.85);
+.hud-bottom-guide.is-hold90 {
+  border-color: #06b6d4;
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.28), 0 12px 28px rgba(10, 15, 40, 0.38);
 }
 
-.hud-floating-guide.is-hold120,
-.hud-floating-guide.is-done {
-  border-color: rgba(253, 224, 71, 0.88);
+.hud-bottom-guide.is-hold120,
+.hud-bottom-guide.is-done {
+  border-color: #eab308;
+  box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.3), 0 12px 28px rgba(10, 15, 40, 0.38);
 }
 
-.hud-floating-guide.is-holding-state {
-  width: min(500px, 100%);
-  background: rgba(11, 19, 48, 0.9);
-  box-shadow: 0 10px 24px rgba(10, 15, 40, 0.36);
+.hud-bottom-guide.is-lower {
+  border-color: #22c55e;
+  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.26), 0 12px 28px rgba(10, 15, 40, 0.36);
 }
 
-.hud-floating-guide.is-lower {
-  border-color: rgba(74, 222, 128, 0.75);
+.hud-bottom-guide.is-paused {
+  border-color: #cbd5e1;
 }
 
 .hud-guide-row {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
 }
 
 .hud-guide-badge {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.12);
+  background: #e0f2fe;
+  border: 1.5px solid #bae6fd;
 }
 
 .hud-guide-badge.is-holding {
-  width: 48px;
-  height: 48px;
+  width: 50px;
+  height: 50px;
   background: transparent;
+  border: none;
 }
 
 .hud-guide-icon {
-  font-size: 21px;
+  font-size: 22px;
   line-height: 1;
 }
 
 .hud-ring-svg {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   display: block;
 }
 
 .hud-guide-badge.is-holding .hud-ring-svg {
-  width: 48px;
-  height: 48px;
+  width: 50px;
+  height: 50px;
 }
 
 .hud-ring-track {
-  fill: rgba(15, 23, 55, 0.7);
-  stroke: rgba(255, 255, 255, 0.25);
-  stroke-width: 4.2;
+  fill: #f1f5f9;
+  stroke: #cbd5e1;
+  stroke-width: 4.4;
 }
 
 .hud-ring-progress {
   fill: none;
-  stroke: #fde047;
-  stroke-width: 4.2;
+  stroke: #eab308;
+  stroke-width: 4.4;
   stroke-linecap: round;
   transition: stroke-dashoffset 0.12s linear;
 }
 
-.hud-floating-guide.is-hold90 .hud-ring-progress {
-  stroke: #67e8f9;
+.hud-bottom-guide.is-hold90 .hud-ring-progress {
+  stroke: #06b6d4;
 }
 
 .hud-ring-text {
-  fill: #ffffff;
+  fill: #0f172a;
   font-size: 11.5px;
   font-weight: 900;
   text-anchor: middle;
@@ -218,7 +329,7 @@
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
   animation: hud-prompt-enter 0.2s ease;
 }
 
@@ -234,140 +345,68 @@
 }
 
 .hud-guide-headline {
-  font-size: clamp(15px, 1.85vw, 19px);
-  font-weight: 800;
+  font-size: clamp(16.5px, 1.95vw, 21px);
+  font-weight: 900;
   line-height: 1.2;
-  color: #ffffff;
+  color: #090d1f;
+  opacity: 1;
 }
 
 .hud-guide-support {
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.25;
-  color: #fde68a;
-}
-
-.hud-floating-guide.is-holding-state .hud-guide-support {
-  font-size: clamp(14px, 1.55vw, 16px);
+  font-size: clamp(13px, 1.35vw, 14.5px);
   font-weight: 700;
-  line-height: 1.3;
-  color: #fef9c3;
+  line-height: 1.28;
+  color: #1e293b;
+  opacity: 1;
 }
 
-.hud-floating-guide.is-hold90.is-holding-state .hud-guide-support {
-  color: #e0f2fe;
+.hud-bottom-guide.is-holding-state .hud-guide-support {
+  font-size: clamp(14px, 1.45vw, 15.5px);
+  font-weight: 800;
+  color: #78350f;
 }
 
-.hud-hold-countdown {
+.hud-bottom-guide.is-hold90.is-holding-state .hud-guide-support {
+  color: #0c4a6e;
+}
+
+.hud-bottom-guide.is-lower .hud-guide-support,
+.hud-bottom-guide.is-done .hud-guide-support {
+  color: #14532d;
+}
+
+.hud-action-pill {
   flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 5px 10px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1.5px solid rgba(253, 224, 71, 0.65);
-  line-height: 1.1;
-}
-
-.hud-floating-guide.is-hold90 .hud-hold-countdown {
-  border-color: rgba(103, 232, 249, 0.75);
-}
-
-.hud-hold-countdown-time {
-  font-size: 18px;
-  font-weight: 900;
-  color: #ffffff;
-  white-space: nowrap;
-}
-
-.hud-hold-countdown-sub {
-  font-size: 10.5px;
-  font-weight: 700;
-  color: #cbd5e1;
-  white-space: nowrap;
-}
-
-/* Compact 3-Stage Progress Stepper */
-
-.hud-stage-stepper {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-}
-
-.hud-stepper-item {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-}
-
-.hud-stepper-line {
-  width: 12px;
-  height: 2px;
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.2);
-  flex-shrink: 0;
-  transition: background 0.2s ease;
-}
-
-.hud-stepper-line.is-lit {
-  background: #4ade80;
-}
-
-.hud-stage-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 8px;
+  padding: 8px 14px;
   border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
-  color: #cbd5e1;
-  background: rgba(255, 255, 255, 0.08);
-  white-space: nowrap;
-  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
-}
-
-.hud-stage-dot {
-  width: 15px;
-  height: 15px;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 9px;
+  font-size: 12.5px;
   font-weight: 900;
-  background: rgba(255, 255, 255, 0.16);
-  color: #e2e8f0;
-  flex-shrink: 0;
-}
-
-.hud-stage-pill.is-active {
-  background: rgba(56, 189, 248, 0.28);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
   color: #ffffff;
+  background: #0284c7;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28);
 }
 
-.hud-stage-pill.is-active .hud-stage-dot {
-  background: #38bdf8;
-  color: #082f49;
+.hud-action-pill.is-hold90 {
+  background: #0891b2;
+  box-shadow: 0 4px 12px rgba(8, 145, 178, 0.32);
 }
 
-.hud-stage-pill.is-done {
-  background: rgba(34, 197, 94, 0.22);
-  color: #bbf7d0;
+.hud-action-pill.is-hold120,
+.hud-action-pill.is-done {
+  background: #d97706;
+  box-shadow: 0 4px 12px rgba(217, 119, 6, 0.32);
 }
 
-.hud-stage-pill.is-done .hud-stage-dot {
-  background: #22c55e;
-  color: #052e16;
+.hud-action-pill.is-lower {
+  background: #16a34a;
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3);
 }
 
-.hud-stage-label-short {
-  display: none;
+.hud-action-pill.is-paused {
+  background: #475569;
+  box-shadow: none;
 }
 
 /* Integrated Thin Hold Bar */
@@ -378,12 +417,12 @@
   right: 0;
   bottom: 0;
   height: 5px;
-  background: rgba(255, 255, 255, 0.14);
+  background: #e2e8f0;
 }
 
 .hud-guide-bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, #38bdf8, #fde047);
+  background: linear-gradient(90deg, #06b6d4, #eab308);
   transition: width 0.12s linear;
 }
 
@@ -436,6 +475,41 @@
   background: #f97316;
 }
 
+.magical-adventure .hud-camera-btn {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #0f172a;
+  border: 2px solid #cbd5e1;
+  box-shadow: 0 4px 12px rgba(10, 15, 40, 0.25);
+}
+
+.magical-adventure .hud-camera-btn:hover {
+  background: #f8fafc;
+  border-color: #93c5fd;
+}
+
+.magical-adventure .hud-camera-btn.is-preview-off {
+  background: #f1f5f9;
+  color: #475569;
+  border-color: #94a3b8;
+}
+
+.magical-adventure .hud-camera-btn.has-error {
+  border-color: #ef4444;
+  color: #dc2626;
+}
+
+.hud-camera-svg {
+  width: 19px;
+  height: 19px;
+  display: block;
+}
+
 /* =========================================
    CAMERA PIP (BACKGROUND TRACKING)
    ========================================= */
@@ -456,25 +530,21 @@
   gap: 6px;
 }
 
-.camera-pip.is-prestart {
+.camera-pip.is-prestart,
+.camera-pip.is-hidden {
   opacity: 0;
   pointer-events: none;
-  width: 1px;
-  height: 1px;
+  width: 2px;
+  height: 2px;
   overflow: hidden;
   padding: 0;
   border: none;
 }
 
-.camera-pip.is-collapsed {
-  width: auto;
-  padding: 6px 10px;
-}
-
 .camera-pip-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 8px;
 }
 
@@ -509,14 +579,22 @@
 }
 
 .magical-adventure .camera-pip-toggle {
-  padding: 3px 8px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.12);
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.14);
   color: #f8fafc;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
   cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.magical-adventure .camera-pip-toggle:hover {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.48);
 }
 
 .camera-pip-viewport {
@@ -530,8 +608,12 @@
 
 .camera-pip.is-collapsed .camera-pip-viewport {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  left: 0;
+  top: 0;
+  width: 2px;
+  height: 2px;
+  aspect-ratio: auto;
+  overflow: hidden;
   opacity: 0;
   pointer-events: none;
 }
@@ -607,25 +689,117 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
-  background: rgba(11, 19, 43, 0.76);
+  padding: 16px;
+  background: rgba(11, 19, 43, 0.72);
+  overflow: hidden;
+}
+
+.welcome-overlay {
+  background: rgba(13, 21, 56, 0.56);
+}
+
+.welcome-ambient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.welcome-cloud {
+  position: absolute;
+  height: auto;
+  opacity: 0.72;
+  will-change: transform;
+  animation: welcome-cloud-drift 36s linear infinite;
+}
+
+.welcome-cloud-1 {
+  width: 150px;
+  top: 7%;
+  left: -160px;
+  animation-duration: 38s;
+}
+
+.welcome-cloud-2 {
+  width: 120px;
+  top: 19%;
+  left: -140px;
+  animation-duration: 46s;
+  animation-delay: -14s;
+  opacity: 0.55;
+}
+
+.welcome-cloud-3 {
+  width: 165px;
+  top: 66%;
+  left: -180px;
+  animation-duration: 42s;
+  animation-delay: -22s;
+  opacity: 0.48;
+}
+
+.welcome-cloud-4 {
+  width: 115px;
+  top: 12%;
+  left: -130px;
+  animation-duration: 32s;
+  animation-delay: -8s;
+  opacity: 0.6;
+}
+
+@keyframes welcome-cloud-drift {
+  from {
+    transform: translate3d(-10vw, 0, 0);
+  }
+  to {
+    transform: translate3d(120vw, 0, 0);
+  }
+}
+
+.welcome-star {
+  position: absolute;
+  opacity: 0.45;
+  will-change: transform, opacity;
+  animation: welcome-star-twinkle 3.4s ease-in-out infinite;
+}
+
+@keyframes welcome-star-twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translate3d(0, 0, 0) scale(0.88);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translate3d(0, -6px, 0) scale(1.12);
+  }
 }
 
 .adventure-card {
+  position: relative;
+  z-index: 1;
   width: min(640px, 100%);
   max-height: calc(100dvh - 28px);
   overflow-y: auto;
-  padding: 24px 26px;
+  padding: 22px 24px;
   border-radius: 28px;
-  background: linear-gradient(160deg, rgba(28, 39, 92, 0.94), rgba(49, 46, 129, 0.94));
-  border: 3px solid rgba(253, 224, 71, 0.48);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  background: linear-gradient(160deg, rgba(24, 34, 86, 0.94), rgba(45, 42, 122, 0.94));
+  border: 3px solid rgba(253, 224, 71, 0.54);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.44);
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
   scrollbar-width: thin;
+}
+
+.welcome-card {
+  width: min(920px, 100%);
+  max-height: calc(100dvh - 24px);
+  padding: 18px 24px;
+  gap: 11px;
 }
 
 .welcome-header-row {
@@ -636,8 +810,16 @@
   gap: 10px;
 }
 
+.welcome-title-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
 .magical-adventure .welcome-fs-btn {
-  padding: 6px 12px;
+  min-height: 36px;
+  padding: 6px 14px;
   font-size: 12px;
   border-radius: 999px;
 }
@@ -647,7 +829,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
 }
 
 .welcome-section-label {
@@ -658,11 +840,27 @@
   color: #bae6fd;
 }
 
+.welcome-setup-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.welcome-arm-column {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
 .hero-grid {
   width: 100%;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 10px;
+  flex: 1;
 }
 
 .magical-adventure .hero-card {
@@ -670,26 +868,27 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 12px 12px 14px;
+  justify-content: center;
+  gap: 3px;
+  padding: 10px 10px 12px;
   border-radius: 20px;
-  border: 2px solid rgba(255, 255, 255, 0.2);
+  border: 2px solid rgba(255, 255, 255, 0.22);
   background: rgba(255, 255, 255, 0.08);
   color: #ffffff;
   cursor: pointer;
-  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 
 .magical-adventure .hero-card:hover {
   transform: translateY(-2px);
   background: rgba(255, 255, 255, 0.14);
-  border-color: rgba(255, 255, 255, 0.45);
+  border-color: rgba(255, 255, 255, 0.48);
 }
 
 .magical-adventure .hero-card.is-selected {
   border-color: #fde047;
-  background: linear-gradient(160deg, rgba(250, 204, 21, 0.2), rgba(56, 189, 248, 0.18));
-  box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.35), 0 12px 24px rgba(0, 0, 0, 0.25);
+  background: linear-gradient(160deg, rgba(250, 204, 21, 0.22), rgba(56, 189, 248, 0.2));
+  box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.38), 0 12px 24px rgba(0, 0, 0, 0.28);
 }
 
 .hero-selected-tag {
@@ -702,12 +901,32 @@
   color: #1e1b4b;
   font-size: 10px;
   font-weight: 900;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
 }
 
+.hero-portrait-float {
+  will-change: transform;
+  animation: hero-idle-float 3.2s ease-in-out infinite;
+}
+
+.hero-card:nth-child(2) .hero-portrait-float {
+  animation-delay: -1.4s;
+}
+
+@keyframes hero-idle-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
 .hero-portrait-svg {
-  width: 78px;
-  height: 78px;
+  width: 84px;
+  height: 84px;
   display: block;
 }
 
@@ -718,8 +937,8 @@
 }
 
 .hero-card-tagline {
-  font-size: 12px;
-  color: #cbd5e1;
+  font-size: 11.5px;
+  color: #dbeafe;
 }
 
 .shoulder-selector {
@@ -730,31 +949,32 @@
 }
 
 .magical-adventure .shoulder-choice-btn {
+  min-height: 48px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 11px 14px;
+  padding: 11px 12px;
   border-radius: 14px;
-  border: 2px solid rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.08);
-  color: #e2e8f0;
-  font-size: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.09);
+  color: #f1f5f9;
+  font-size: 14.5px;
   font-weight: 800;
   cursor: pointer;
-  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
 }
 
 .magical-adventure .shoulder-choice-btn:hover {
-  background: rgba(255, 255, 255, 0.15);
-  border-color: rgba(255, 255, 255, 0.42);
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.45);
 }
 
 .magical-adventure .shoulder-choice-btn.is-selected {
   background: linear-gradient(135deg, #38bdf8, #22d3ee);
   border-color: #e0f2fe;
   color: #082f49;
-  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35), 0 8px 20px rgba(8, 47, 73, 0.35);
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.38), 0 8px 20px rgba(8, 47, 73, 0.35);
 }
 
 .shoulder-choice-indicator {
@@ -764,6 +984,8 @@
 
 .welcome-start-btn {
   margin-top: 2px;
+  min-height: 52px;
+  min-width: 240px;
 }
 
 .adventure-badge {
@@ -772,7 +994,7 @@
   background: rgba(250, 204, 21, 0.18);
   border: 1px solid rgba(250, 204, 21, 0.5);
   color: #fde047;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -780,9 +1002,9 @@
 
 .adventure-title {
   margin: 0;
-  font-size: clamp(28px, 4.5vw, 44px);
+  font-size: clamp(26px, 3.8vw, 38px);
   font-weight: 900;
-  line-height: 1.1;
+  line-height: 1.08;
   color: #ffffff;
   text-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
 }
@@ -793,10 +1015,10 @@
 
 .adventure-subtitle {
   margin: 0;
-  font-size: 15px;
-  line-height: 1.55;
+  font-size: 14.5px;
+  line-height: 1.45;
   color: #e0e7ff;
-  max-width: 440px;
+  max-width: 560px;
 }
 
 .adventure-steps {
@@ -804,58 +1026,161 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
-  margin: 4px 0;
 }
 
 .adventure-step {
-  padding: 12px 10px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.11);
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
 }
 
 .step-icon-svg {
-  width: 36px;
-  height: 36px;
+  width: 82px;
+  height: 58px;
   display: block;
 }
 
 .step-badge {
   font-size: 12px;
   font-weight: 900;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   color: #fde047;
 }
 
-.adventure-step span:last-child {
-  font-size: 12px;
-  color: #f1f5f9;
-  line-height: 1.4;
+.step-copy {
+  font-size: 13px;
+  font-weight: 600;
+  color: #f8fafc;
+  line-height: 1.35;
 }
 
 .welcome-camera-tip {
   width: 100%;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 9px 14px;
+  gap: 10px;
+  padding: 10px 14px;
   border-radius: 14px;
-  background: rgba(56, 189, 248, 0.14);
-  border: 1px solid rgba(103, 232, 249, 0.38);
-  color: #e0f2fe;
-  font-size: 12.5px;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1.5px solid rgba(103, 232, 249, 0.42);
+  color: #f0f9ff;
+  font-size: 13px;
+  font-weight: 600;
   line-height: 1.4;
   text-align: left;
 }
 
 .camera-tip-icon {
-  font-size: 18px;
+  font-size: 20px;
   flex-shrink: 0;
+}
+
+/* =========================================
+   GET READY COUNTDOWN OVERLAY
+   ========================================= */
+
+.countdown-overlay {
+  background: rgba(11, 19, 43, 0.58);
+}
+
+.countdown-card {
+  width: min(420px, 100%);
+  padding: 28px 24px;
+  gap: 14px;
+}
+
+.countdown-hero-wrap {
+  will-change: transform;
+  animation: hero-idle-float 2.6s ease-in-out infinite;
+}
+
+.countdown-hero-svg {
+  width: 96px;
+  height: 96px;
+  display: block;
+}
+
+.countdown-ring {
+  width: 144px;
+  height: 144px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.28), rgba(30, 27, 75, 0.85));
+  border: 4px solid #67e8f9;
+  box-shadow: 0 0 28px rgba(56, 189, 248, 0.45);
+  animation: countdown-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.countdown-ring.is-ready {
+  width: min(260px, 100%);
+  height: 96px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.94), rgba(249, 115, 22, 0.94));
+  border-color: #fef08a;
+  box-shadow: 0 0 30px rgba(250, 204, 21, 0.55);
+}
+
+.countdown-number {
+  font-size: 64px;
+  font-weight: 900;
+  line-height: 1;
+  color: #fde047;
+  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+}
+
+.countdown-go {
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #1e1b4b;
+}
+
+@keyframes countdown-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.countdown-subtitle {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #f8fafc;
+  line-height: 1.4;
+}
+
+.countdown-camera-pill {
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #e2e8f0;
+}
+
+.countdown-camera-pill.is-active {
+  background: rgba(34, 197, 94, 0.24);
+  border-color: rgba(134, 239, 172, 0.65);
+  color: #dcfce7;
+}
+
+.countdown-camera-pill.is-error {
+  background: rgba(239, 68, 68, 0.24);
+  border-color: rgba(252, 165, 165, 0.65);
+  color: #fee2e2;
 }
 
 .adventure-side-picker {
@@ -976,11 +1301,11 @@
 
 .adventure-reward-toast {
   position: absolute;
-  bottom: 24px;
+  top: 72px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 15;
-  padding: 12px 24px;
+  padding: 11px 24px;
   border-radius: 999px;
   background: linear-gradient(135deg, #fef08a, #facc15);
   color: #1e1b4b;
@@ -990,6 +1315,404 @@
   animation: magical-toast-pop 0.35s ease;
   pointer-events: none;
   white-space: nowrap;
+}
+
+/* =========================================
+   ALTITUDE PROGRESS TRACK (0° -> 90° -> 120°)
+   ========================================= */
+
+.altitude-track {
+  position: absolute;
+  right: 16px;
+  top: 76px;
+  z-index: 11;
+  width: 184px;
+  padding: 10px 11px 12px;
+  border-radius: 18px;
+  background: rgba(15, 23, 55, 0.88);
+  border: 2px solid rgba(147, 197, 253, 0.42);
+  box-shadow: 0 10px 26px rgba(10, 15, 40, 0.34);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.altitude-track.is-holding-90 {
+  border-color: #22d3ee;
+  box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.25), 0 10px 26px rgba(10, 15, 40, 0.36);
+}
+
+.altitude-track.is-holding-120 {
+  border-color: #facc15;
+  box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.28), 0 10px 26px rgba(10, 15, 40, 0.36);
+}
+
+.altitude-track-header {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.altitude-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.altitude-kicker {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #bae6fd;
+}
+
+.altitude-angle-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.22);
+  border: 1px solid rgba(125, 211, 252, 0.55);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.altitude-guide-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #fde047;
+}
+
+.altitude-track-body {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 9px;
+  padding-top: 2px;
+}
+
+.altitude-rail {
+  position: relative;
+  width: 10px;
+  margin: 14px 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
+}
+
+.altitude-rail-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--altitude-pct, 0%);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fde047 0%, #22d3ee 50%, #4ade80 100%);
+  transition: height 0.16s linear;
+}
+
+.altitude-rail-orb {
+  position: absolute;
+  left: 50%;
+  bottom: var(--altitude-pct, 0%);
+  width: 15px;
+  height: 15px;
+  transform: translate(-50%, 50%);
+  border-radius: 50%;
+  background: #ffffff;
+  border: 3px solid #38bdf8;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
+  transition: bottom 0.16s linear;
+}
+
+.altitude-nodes {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.altitude-node {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 7px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.altitude-node.is-active {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(125, 211, 252, 0.55);
+}
+
+.altitude-node.is-holding {
+  background: rgba(250, 204, 21, 0.2);
+  border-color: #fde047;
+}
+
+.altitude-node.is-done {
+  background: rgba(34, 197, 94, 0.18);
+  border-color: rgba(134, 239, 172, 0.55);
+}
+
+.altitude-node.is-upcoming {
+  opacity: 0.72;
+}
+
+.altitude-node-icon {
+  position: relative;
+  width: 28px;
+  height: 24px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.altitude-node-svg {
+  width: 28px;
+  height: 24px;
+  display: block;
+}
+
+.altitude-node-check {
+  position: absolute;
+  right: -3px;
+  top: -3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #22c55e;
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.altitude-node-meta {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.altitude-node-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.altitude-node-deg {
+  font-size: 11px;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.altitude-hold-chip {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #fde047;
+  color: #1e1b4b;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.altitude-node-name-full {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #e2e8f0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.altitude-node-name-short {
+  display: none;
+  font-size: 10px;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.altitude-hold-bar {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  overflow: hidden;
+}
+
+.altitude-hold-bar-fill {
+  height: 100%;
+  background: #fde047;
+  transition: width 0.12s linear;
+}
+
+/* =========================================
+   QUEST COMPLETE VICTORY SCREEN
+   ========================================= */
+
+.quest-complete-overlay {
+  background: rgba(11, 19, 43, 0.68);
+}
+
+.quest-confetti-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.quest-sparkle {
+  position: absolute;
+  font-size: 26px;
+  opacity: 0.9;
+  animation: quest-sparkle-float 3.2s ease-in-out infinite;
+}
+
+.qs-1 { left: 10%; top: 16%; animation-delay: 0s; }
+.qs-2 { left: 20%; top: 72%; animation-delay: 0.4s; }
+.qs-3 { left: 82%; top: 18%; animation-delay: 0.8s; }
+.qs-4 { left: 88%; top: 68%; animation-delay: 1.2s; }
+.qs-5 { left: 15%; top: 44%; animation-delay: 1.5s; }
+.qs-6 { left: 84%; top: 42%; animation-delay: 0.6s; }
+
+@keyframes quest-sparkle-float {
+  0%,
+  100% {
+    transform: translateY(0) scale(0.95) rotate(-6deg);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translateY(-12px) scale(1.18) rotate(8deg);
+    opacity: 1;
+  }
+}
+
+.quest-complete-card {
+  width: min(560px, 100%);
+  padding: 24px 26px;
+  gap: 12px;
+  border-color: #fde047;
+  box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.3), 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+
+.quest-hero-stage {
+  position: relative;
+  width: 148px;
+  height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(253, 224, 71, 0.32), rgba(56, 189, 248, 0.08) 70%);
+}
+
+.quest-hero-float {
+  will-change: transform;
+  animation: hero-idle-float 2.4s ease-in-out infinite;
+}
+
+.quest-hero-svg {
+  width: 96px;
+  height: 96px;
+  display: block;
+}
+
+.quest-trophy-crown {
+  position: absolute;
+  top: -6px;
+  font-size: 24px;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
+}
+
+.quest-orbit-star {
+  position: absolute;
+  font-size: 20px;
+}
+
+.os-left {
+  left: 6px;
+  bottom: 18px;
+}
+
+.os-right {
+  right: 6px;
+  bottom: 18px;
+}
+
+.quest-summary-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.quest-stat-card {
+  padding: 10px 8px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.11);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.quest-stat-card.is-stars {
+  background: rgba(250, 204, 21, 0.18);
+  border-color: rgba(253, 224, 71, 0.65);
+}
+
+.quest-stat-label {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #bae6fd;
+}
+
+.quest-stat-value {
+  font-size: 18px;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.quest-congrats-note {
+  margin: 0;
+  font-size: 13px;
+  color: #dbeafe;
+  line-height: 1.4;
+}
+
+.quest-complete-actions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.quest-play-again-btn,
+.quest-welcome-btn {
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 16px !important;
+  font-size: 15.5px !important;
 }
 
 @keyframes magical-toast-pop {
@@ -1008,7 +1731,7 @@
    ========================================= */
 
 @media (max-width: 1024px) {
-  .adventure-hud {
+  .adventure-hud-bar {
     grid-template-columns: auto 1fr;
     gap: 8px;
     padding: 8px 10px;
@@ -1023,27 +1746,221 @@
     justify-self: end;
   }
 
-  .hud-floating-guide {
+  .hud-top-stepper {
     order: 3;
     grid-column: 1 / -1;
-    width: min(460px, 100%);
   }
 
-  .camera-pip {
-    width: 148px;
+  .hud-bottom-guide {
+    bottom: 18px;
+    width: min(520px, calc(100% - 416px));
+    min-width: 300px;
+  }
+
+  .camera-pip:not(.is-hidden):not(.is-prestart) {
+    width: 168px;
     right: 12px;
     bottom: 12px;
+    padding: 7px;
+  }
+
+  .altitude-track {
+    right: 12px;
+    top: 116px;
+    width: 168px;
+    padding: 8px 9px 10px;
+  }
+
+  .camera-pip:not(.is-hidden):not(.is-prestart) .camera-side-btn {
+    padding: 6px 4px;
+    font-size: 10.5px;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 900px) {
+  /* Keep tablet CameraPip in bottom-right beside bottom-left instruction banner so sky, gates & hero stay clear */
+  .hud-bottom-guide {
+    left: 14px;
+    right: 196px;
+    bottom: 16px;
+    width: auto;
+    min-width: 0;
+    transform: none;
+  }
+
+  .camera-pip:not(.is-hidden):not(.is-prestart) {
+    top: auto;
+    right: 12px;
+    bottom: 14px;
+    width: 168px;
+  }
+
+  .altitude-track {
+    top: 118px;
+    right: 12px;
+    width: 168px;
+  }
+
+  .adventure-reward-toast {
+    top: 114px;
+  }
+}
+
+@media (max-width: 819px) {
+  .welcome-setup-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 719px) {
+  .hud-bottom-guide {
+    left: 10px;
+    right: 10px;
+    bottom: 14px;
+    width: auto;
+    min-width: 0;
+    transform: none;
+  }
+
+  /* Compact horizontal Altitude Track below top HUD on narrow mobile screens */
+  .altitude-track {
+    top: 108px;
+    left: 10px;
+    right: 10px;
+    width: auto;
+    padding: 7px 10px 8px;
+    gap: 6px;
+  }
+
+  .altitude-track-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .altitude-title-row {
+    gap: 5px;
+  }
+
+  .altitude-guide-label {
+    font-size: 11px;
+    text-align: right;
+  }
+
+  .altitude-track-body {
+    flex-direction: column;
+    gap: 5px;
+    padding-top: 0;
+  }
+
+  .altitude-rail {
+    width: auto;
+    height: 7px;
+    margin: 2px 14px;
+  }
+
+  .altitude-rail-fill {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: auto;
+    height: 100%;
+    width: var(--altitude-pct, 0%);
+    background: linear-gradient(90deg, #4ade80 0%, #22d3ee 50%, #fde047 100%);
+    transition: width 0.16s linear;
+  }
+
+  .altitude-rail-orb {
+    top: 50%;
+    bottom: auto;
+    left: var(--altitude-pct, 0%);
+    width: 13px;
+    height: 13px;
+    transform: translate(-50%, -50%);
+    transition: left 0.16s linear;
+  }
+
+  .altitude-nodes {
+    flex-direction: row;
+    gap: 5px;
+  }
+
+  .altitude-node {
+    flex: 1 1 0;
+    padding: 4px 5px;
+    gap: 4px;
+  }
+
+  .altitude-node-icon,
+  .altitude-node-svg {
+    width: 22px;
+    height: 18px;
+  }
+
+  .altitude-node-name-full {
+    display: none;
+  }
+
+  .altitude-node-name-short {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Compact bottom-right CameraPip stacked cleanly above bottom instruction banner */
+  .camera-pip:not(.is-hidden):not(.is-prestart) {
+    top: auto;
+    left: auto;
+    right: 10px;
+    bottom: 128px;
+    width: 126px;
+    padding: 6px;
+    gap: 5px;
+  }
+
+  .camera-pip:not(.is-hidden):not(.is-prestart) .camera-pip-sides {
+    gap: 4px;
+  }
+
+  .magical-adventure .camera-side-btn {
+    min-height: 28px;
+    padding: 4px 3px;
+    font-size: 9.5px;
+    white-space: nowrap;
+  }
+
+  .magical-adventure .camera-retry-btn {
+    min-height: 30px;
+    padding: 5px 8px;
+    font-size: 10.5px;
+  }
+
+  .adventure-reward-toast {
+    top: 204px;
   }
 }
 
 @media (max-width: 600px) {
-  .hud-pill {
-    padding: 6px 9px;
+  .adventure-hud-bar {
     gap: 6px;
+    padding: 8px;
+  }
+
+  .adventure-hud-group {
+    gap: 5px;
+  }
+
+  .hud-pill {
+    padding: 6px 8px;
+    gap: 5px;
   }
 
   .hud-star-icon {
-    font-size: 17px;
+    font-size: 16px;
   }
 
   .hud-metric-value {
@@ -1051,29 +1968,52 @@
   }
 
   .magical-adventure .hud-btn {
-    padding: 7px 10px;
-    font-size: 12px;
+    min-height: 42px;
+    min-width: 42px;
+    padding: 6px 8px;
+    font-size: 14px;
+  }
+
+  .magical-adventure .hud-camera-btn {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    min-height: 42px;
+    padding: 0;
+  }
+
+  .magical-adventure .welcome-fs-btn {
+    min-height: 40px;
+    padding: 8px 14px;
+    font-size: 12.5px;
   }
 
   .hud-btn-label {
     display: none;
   }
 
-  .hud-floating-guide {
-    padding: 8px 11px;
-    gap: 6px;
+  .hud-bottom-guide {
+    left: 10px;
+    right: 10px;
+    bottom: 12px;
+    padding: 10px 12px 13px;
+    border-radius: 18px;
+  }
+
+  .hud-guide-row {
+    gap: 8px;
   }
 
   .hud-guide-badge,
   .hud-ring-svg {
-    width: 34px;
-    height: 34px;
+    width: 38px;
+    height: 38px;
   }
 
   .hud-guide-badge.is-holding,
   .hud-guide-badge.is-holding .hud-ring-svg {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
   }
 
   .hud-guide-icon {
@@ -1081,23 +2021,24 @@
   }
 
   .hud-guide-headline {
-    font-size: 15px;
+    font-size: 14.5px;
   }
 
   .hud-guide-support {
-    font-size: 11px;
+    font-size: 12.5px;
   }
 
-  .hud-floating-guide.is-holding-state .hud-guide-support {
+  .hud-bottom-guide.is-holding-state .hud-guide-support {
     font-size: 13px;
   }
 
-  .hud-hold-countdown {
-    padding: 4px 8px;
+  .hud-action-pill {
+    padding: 6px 9px;
+    font-size: 10.5px;
   }
 
-  .hud-hold-countdown-time {
-    font-size: 15px;
+  .hud-guide-bar {
+    height: 6px;
   }
 
   .hud-stage-label-full {
@@ -1117,6 +2058,11 @@
     font-size: 10.5px;
   }
 
+  .hud-stage-pill.is-active {
+    padding: 4px 9px;
+    font-size: 11px;
+  }
+
   .adventure-steps {
     grid-template-columns: 1fr;
   }
@@ -1131,18 +2077,45 @@
     height: 62px;
   }
 
+  .magical-adventure .hero-card {
+    padding-top: 26px;
+  }
+
   .shoulder-selector,
-  .exit-confirm-actions {
+  .exit-confirm-actions,
+  .quest-complete-actions {
     grid-template-columns: 1fr;
   }
 
-  .camera-pip {
-    width: 126px;
+  .quest-summary-grid {
+    gap: 6px;
+  }
+
+  .quest-stat-value {
+    font-size: 15px;
   }
 
   .adventure-reward-toast {
-    bottom: 168px;
-    font-size: 15px;
-    padding: 10px 18px;
+    top: 204px;
+    font-size: 14.5px;
+    padding: 8px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-cloud,
+  .welcome-star,
+  .hero-portrait-float,
+  .countdown-hero-wrap,
+  .countdown-ring,
+  .quest-hero-float,
+  .quest-sparkle,
+  .hud-guide-copy,
+  .adventure-reward-toast {
+    animation: none !important;
+  }
+
+  .welcome-cloud {
+    display: none;
   }
 }

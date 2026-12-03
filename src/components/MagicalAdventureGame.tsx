@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import type { UseCamera } from "../hooks/useCamera";
 import AdventureHud from "./AdventureHud";
+import AltitudeProgressTrack from "./AltitudeProgressTrack";
 import CameraPip from "./CameraPip";
-import CharacterSelection from "./CharacterSelection";
+import CharacterSelection, { HeroPortrait } from "./CharacterSelection";
 import MagicalWorldCanvas from "./MagicalWorldCanvas";
+import { playQuestCompleteSound } from "./magicalWorld/celebrationAudio";
 import type { ShoulderArcAnalytics, ShoulderSide } from "./types";
 import "./magicalAdventure.css";
+
+type CountdownStep = 3 | 2 | 1 | "GET READY!";
 
 interface MagicalAdventureGameProps {
   analytics: ShoulderArcAnalytics | null;
@@ -21,6 +25,7 @@ interface MagicalAdventureGameProps {
   isPaused: boolean;
   onTogglePause: () => void;
   onResetExercise: () => void;
+  onPlayAgain?: () => void;
   onStartGame: () => void;
 }
 
@@ -38,13 +43,88 @@ export default function MagicalAdventureGame({
   isPaused,
   onTogglePause,
   onResetExercise,
+  onPlayAgain,
   onStartGame,
 }: MagicalAdventureGameProps) {
   const gameRef = useRef<HTMLDivElement>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [showCameraPreview, setShowCameraPreview] = useState(true);
   const [rewardMessage, setRewardMessage] = useState("");
+  const [showPostRepCelebration, setShowPostRepCelebration] = useState(false);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
+  const [countdownStep, setCountdownStep] = useState<CountdownStep | null>(null);
   const lastRewardedRepRef = useRef(0);
+  const questCompleteTriggeredRef = useRef(false);
+  const isPausedRef = useRef(isPaused);
+  isPausedRef.current = isPaused;
+  const countdownTimersRef = useRef<number[]>([]);
+
+  const clearCountdownTimers = () => {
+    countdownTimersRef.current.forEach((timerId) => window.clearTimeout(timerId));
+    countdownTimersRef.current = [];
+  };
+
+  useEffect(() => clearCountdownTimers, []);
+
+  useEffect(() => {
+    if (!isExerciseStarted) {
+      clearCountdownTimers();
+      setCountdownStep(null);
+      questCompleteTriggeredRef.current = false;
+    }
+  }, [isExerciseStarted]);
+
+  const startVisualCountdown = () => {
+    clearCountdownTimers();
+    onTogglePause();
+    setCountdownStep(3);
+
+    countdownTimersRef.current = [
+      window.setTimeout(() => setCountdownStep(2), 800),
+      window.setTimeout(() => setCountdownStep(1), 1600),
+      window.setTimeout(() => setCountdownStep("GET READY!"), 2400),
+      window.setTimeout(() => {
+        setCountdownStep(null);
+        countdownTimersRef.current = [];
+        if (isPausedRef.current) {
+          onTogglePause();
+        }
+      }, 3200),
+    ];
+  };
+
+  const handleStartWithCountdown = () => {
+    // Start exercise & camera inside the direct tap gesture, then hold tracker paused until countdown finishes
+    onStartGame();
+    startVisualCountdown();
+  };
+
+  const handlePlayAgainSession = () => {
+    clearCountdownTimers();
+    lastRewardedRepRef.current = 0;
+    questCompleteTriggeredRef.current = false;
+    setRewardMessage("");
+    setShowPostRepCelebration(false);
+    setShowExitConfirm(false);
+
+    if (onPlayAgain) {
+      onPlayAgain();
+      startVisualCountdown();
+    } else {
+      onResetExercise();
+    }
+  };
+
+  const handleReturnToWelcome = () => {
+    clearCountdownTimers();
+    lastRewardedRepRef.current = 0;
+    questCompleteTriggeredRef.current = false;
+    setCountdownStep(null);
+    setRewardMessage("");
+    setShowPostRepCelebration(false);
+    setShowExitConfirm(false);
+    onResetExercise();
+  };
 
   const repCount = analytics?.repCount ?? 0;
   const repState = analytics?.repState ?? "resting";
@@ -54,23 +134,56 @@ export default function MagicalAdventureGame({
   const completedHoldStages = analytics?.completedHoldStages ?? [];
   const currentHoldSeconds = analytics?.currentHoldSeconds ?? 0;
   const holdProgressPercent = analytics?.holdProgressPercent ?? 0;
+  const isQuestComplete =
+    isExerciseStarted && targetReps > 0 && repCount >= targetReps;
 
-  // Show a short star reward toast only when ShoulderArcTracker increments repCount
   useEffect(() => {
-    if (repCount === 0) {
+    if (!isQuestComplete) {
+      questCompleteTriggeredRef.current = false;
+      return;
+    }
+    if (!questCompleteTriggeredRef.current) {
+      questCompleteTriggeredRef.current = true;
+      setRewardMessage("");
+      playQuestCompleteSound();
+    }
+  }, [isQuestComplete]);
+
+  // Show star reward toast & synced post-rep celebration only when ShoulderArcTracker increments repCount
+  useEffect(() => {
+    if (repCount === 0 || !isExerciseStarted) {
       lastRewardedRepRef.current = 0;
+      setShowPostRepCelebration(false);
       return;
     }
 
     if (repCount > lastRewardedRepRef.current) {
       lastRewardedRepRef.current = repCount;
-      setRewardMessage(
-        repCount >= targetReps
-          ? "🌟 Amazing! All Magical Stars Collected!"
-          : `⭐ +1 Magical Star! (${repCount}/${targetReps})`,
-      );
+      setShowPostRepCelebration(true);
+      if (repCount < targetReps) {
+        setRewardMessage(
+          `⭐ Amazing! You collected a star! (${repCount}/${targetReps})`,
+        );
+      }
     }
-  }, [repCount, targetReps]);
+  }, [repCount, targetReps, isExerciseStarted]);
+
+  useEffect(() => {
+    if (!showPostRepCelebration) return;
+    if (
+      repState === "raising" ||
+      holdStage !== null ||
+      completedHoldStages.length > 0
+    ) {
+      setShowPostRepCelebration(false);
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      setShowPostRepCelebration(false);
+    }, 2200);
+    return () => window.clearTimeout(timer);
+  }, [showPostRepCelebration, repState, holdStage, completedHoldStages.length]);
 
   useEffect(() => {
     if (!rewardMessage) return;
@@ -141,27 +254,46 @@ export default function MagicalAdventureGame({
         selectedCharacter={selectedCharacter}
         isPaused={isPaused}
         isPlaying={isExerciseStarted}
+        isPostRepCelebration={showPostRepCelebration}
+        isCameraPreviewOpen={showCameraPreview}
       />
 
-      {isExerciseStarted && (
-        <AdventureHud
-          starsCollected={repCount}
-          targetStars={targetReps}
-          currentAngle={currentAngle}
-          repState={repState}
-          holdStage={holdStage}
-          completedHoldStages={completedHoldStages}
-          currentHoldSeconds={currentHoldSeconds}
-          holdProgressPercent={holdProgressPercent}
-          isPaused={isPaused}
-          isFullscreen={isFullscreen}
-          onTogglePause={onTogglePause}
-          onReset={onResetExercise}
-          onToggleFullscreen={toggleFullscreen}
-        />
+      {isExerciseStarted && countdownStep === null && !isQuestComplete && (
+        <>
+          <AdventureHud
+            starsCollected={repCount}
+            targetStars={targetReps}
+            currentAngle={currentAngle}
+            repState={repState}
+            holdStage={holdStage}
+            completedHoldStages={completedHoldStages}
+            currentHoldSeconds={currentHoldSeconds}
+            holdProgressPercent={holdProgressPercent}
+            isPaused={isPaused}
+            isPostRepCelebration={showPostRepCelebration}
+            showCameraPreview={showCameraPreview}
+            cameraStatus={camera.status}
+            isFullscreen={isFullscreen}
+            onTogglePause={onTogglePause}
+            onReset={onResetExercise}
+            onToggleCameraPreview={() => setShowCameraPreview((prev) => !prev)}
+            onToggleFullscreen={toggleFullscreen}
+          />
+
+          <AltitudeProgressTrack
+            currentAngle={currentAngle}
+            repState={repState}
+            holdStage={holdStage}
+            completedHoldStages={completedHoldStages}
+            currentHoldSeconds={currentHoldSeconds}
+            holdProgressPercent={holdProgressPercent}
+            isPaused={isPaused}
+            isPostRepCelebration={showPostRepCelebration}
+          />
+        </>
       )}
 
-      {/* Keep video & canvas mounted so camera.start() always has a DOM target */}
+      {/* Keep video & canvas mounted so camera.start() and tracking never stop when preview is hidden */}
       <CameraPip
         videoRef={videoRef}
         canvasRef={canvasRef}
@@ -169,14 +301,18 @@ export default function MagicalAdventureGame({
         selectedSide={selectedSide}
         onSelectSide={onSelectSide}
         isPaused={isPaused}
-        visible={isExerciseStarted}
+        visible={isExerciseStarted && countdownStep === null && !isQuestComplete}
+        isPreviewOpen={showCameraPreview}
       />
 
-      {rewardMessage && isExerciseStarted && (
-        <div className="adventure-reward-toast" role="status">
-          {rewardMessage}
-        </div>
-      )}
+      {rewardMessage &&
+        isExerciseStarted &&
+        countdownStep === null &&
+        !isQuestComplete && (
+          <div className="adventure-reward-toast" role="status">
+            {rewardMessage}
+          </div>
+        )}
 
       {!isExerciseStarted && (
         <CharacterSelection
@@ -186,11 +322,59 @@ export default function MagicalAdventureGame({
           onSelectSide={onSelectSide}
           isFullscreen={isFullscreen}
           onToggleFullscreen={toggleFullscreen}
-          onStartAdventure={onStartGame}
+          onStartAdventure={handleStartWithCountdown}
         />
       )}
 
-      {isExerciseStarted && isPaused && (
+      {isExerciseStarted && countdownStep !== null && (
+        <div
+          className="adventure-overlay countdown-overlay"
+          role="status"
+          aria-live="assertive"
+          aria-label={`Get ready countdown: ${countdownStep}`}
+        >
+          <div className="adventure-card countdown-card">
+            <span className="adventure-badge">Prepare Your Shoulder</span>
+            <div className="countdown-hero-wrap">
+              <HeroPortrait
+                isGirl={selectedCharacter === "super-girl"}
+                className="countdown-hero-svg"
+              />
+            </div>
+
+            <div
+              key={String(countdownStep)}
+              className={`countdown-ring ${countdownStep === "GET READY!" ? "is-ready" : ""}`}
+            >
+              <span
+                className={
+                  countdownStep === "GET READY!"
+                    ? "countdown-go"
+                    : "countdown-number"
+                }
+              >
+                {countdownStep}
+              </span>
+            </div>
+
+            <p className="countdown-subtitle">
+              {countdownStep === "GET READY!"
+                ? `Slowly raise your ${selectedSide === "left" ? "Left" : "Right"} Arm when you see the Cloud Gate!`
+                : "Stand or sit comfortably facing your camera."}
+            </p>
+
+            <span className={`countdown-camera-pill is-${camera.status}`}>
+              {camera.status === "active"
+                ? "✓ Camera Ready"
+                : camera.status === "error"
+                  ? "Camera Check Needed"
+                  : "Preparing Camera..."}
+            </span>
+          </div>
+        </div>
+      )}
+
+      {isExerciseStarted && isPaused && countdownStep === null && (
         <div className="adventure-overlay">
           {!showExitConfirm ? (
             <div
@@ -273,24 +457,87 @@ export default function MagicalAdventureGame({
         </div>
       )}
 
-      {isExerciseStarted && !isPaused && repCount >= targetReps && (
-        <div className="adventure-overlay">
-          <div className="adventure-card">
-            <span className="adventure-badge">Quest Complete</span>
-            <h2 className="adventure-title">
-              All <span>{targetReps} Stars</span> Collected!
+      {isQuestComplete && !isPaused && countdownStep === null && (
+        <div
+          className="adventure-overlay quest-complete-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="quest-complete-title"
+        >
+          <div className="quest-confetti-layer" aria-hidden="true">
+            <span className="quest-sparkle qs-1">⭐</span>
+            <span className="quest-sparkle qs-2">✨</span>
+            <span className="quest-sparkle qs-3">🌟</span>
+            <span className="quest-sparkle qs-4">⭐</span>
+            <span className="quest-sparkle qs-5">✨</span>
+            <span className="quest-sparkle qs-6">🌟</span>
+          </div>
+
+          <div className="adventure-card quest-complete-card">
+            <span className="adventure-badge">🏆 Quest Complete</span>
+
+            <div className="quest-hero-stage" aria-hidden="true">
+              <span className="quest-trophy-crown">👑</span>
+              <div className="quest-hero-float">
+                <HeroPortrait
+                  isGirl={selectedCharacter === "super-girl"}
+                  className="quest-hero-svg"
+                />
+              </div>
+              <span className="quest-orbit-star os-left">⭐</span>
+              <span className="quest-orbit-star os-right">🌟</span>
+            </div>
+
+            <h2 id="quest-complete-title" className="adventure-title">
+              Adventure <span>Complete!</span>
             </h2>
             <p className="adventure-subtitle">
-              Fantastic shoulder mobility work! Every stage and hold was
-              recorded cleanly.
+              Wonderful work! You completed your shoulder exercise adventure!
             </p>
-            <button
-              type="button"
-              className="adventure-primary-btn"
-              onClick={onResetExercise}
-            >
-              ↻ Play Again
-            </button>
+
+            <div className="quest-summary-grid">
+              <div className="quest-stat-card">
+                <span className="quest-stat-label">Repetitions</span>
+                <strong className="quest-stat-value">
+                  {repCount} / {targetReps}
+                </strong>
+              </div>
+
+              <div className="quest-stat-card is-stars">
+                <span className="quest-stat-label">Stars Collected</span>
+                <strong className="quest-stat-value">⭐ {repCount}</strong>
+              </div>
+
+              <div className="quest-stat-card">
+                <span className="quest-stat-label">Exercise Arm</span>
+                <strong className="quest-stat-value">
+                  {selectedSide === "left" ? "Left Arm" : "Right Arm"}
+                </strong>
+              </div>
+            </div>
+
+            <p className="quest-congrats-note">
+              Every cloud gate hold, star canopy hold, and gentle lower was
+              saved to your session history.
+            </p>
+
+            <div className="quest-complete-actions">
+              <button
+                type="button"
+                className="adventure-primary-btn quest-play-again-btn"
+                onClick={handlePlayAgainSession}
+              >
+                ↻ Play Again
+              </button>
+
+              <button
+                type="button"
+                className="adventure-secondary-btn quest-welcome-btn"
+                onClick={handleReturnToWelcome}
+              >
+                🏠 Return to Welcome
+              </button>
+            </div>
           </div>
         </div>
       )}

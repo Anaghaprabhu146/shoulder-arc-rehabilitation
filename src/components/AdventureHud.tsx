@@ -1,3 +1,4 @@
+import type { CameraStatus } from "../hooks/useCamera";
 import type { ShoulderHoldStage, ShoulderRepState } from "./types";
 
 interface AdventureHudProps {
@@ -10,9 +11,13 @@ interface AdventureHudProps {
   currentHoldSeconds: number;
   holdProgressPercent: number;
   isPaused: boolean;
+  isPostRepCelebration?: boolean;
+  showCameraPreview: boolean;
+  cameraStatus: CameraStatus;
   isFullscreen: boolean;
   onTogglePause: () => void;
   onReset: () => void;
+  onToggleCameraPreview: () => void;
   onToggleFullscreen: () => void;
 }
 
@@ -22,6 +27,7 @@ interface InstructionGuide {
   icon: string;
   headline: string;
   support: string;
+  actionBadge: string;
   tone: "ready" | "lift" | "hold90" | "hold120" | "lower" | "done" | "paused";
 }
 
@@ -34,35 +40,47 @@ function getPatientInstruction(
   repState: ShoulderRepState,
   holdStage: ShoulderHoldStage,
   completedHoldStages: number[],
+  remainingHoldSeconds: number,
   isPaused: boolean,
+  isPostRepCelebration: boolean,
 ): InstructionGuide {
   if (isPaused) {
     return {
       icon: "⏸",
       headline: "Paused — Take a short rest",
       support: "Press Resume when ready.",
+      actionBadge: "⏸ PAUSED",
       tone: "paused",
-    };
-  }
-
-  if (repState === "completed") {
-    return {
-      icon: "⭐",
-      headline: "Amazing! You collected a star!",
-      support: "Well done! Ready for the next one.",
-      tone: "done",
     };
   }
 
   const has90 = completedHoldStages.includes(90);
   const has120 = completedHoldStages.includes(120);
 
-  if (holdStage === 90) {
+  if (
+    repState === "completed" ||
+    (isPostRepCelebration &&
+      !has90 &&
+      !has120 &&
+      holdStage === null &&
+      repState !== "raising")
+  ) {
     return {
-      icon: "☁️",
-      headline: "Hold your arm here for 3 seconds!",
-      support: "Great! Keep your arm in this position.",
-      tone: "hold90",
+      icon: "⭐",
+      headline: "Amazing! You collected a star!",
+      support: "Well done! Ready for the next flight.",
+      actionBadge: "⭐ +1 STAR",
+      tone: "done",
+    };
+  }
+
+  if (has90 && has120) {
+    return {
+      icon: "⬇️",
+      headline: "Slowly lower your arm to collect your star!",
+      support: "Bring your arm down below 90°.",
+      actionBadge: "⬇ LOWER < 90°",
+      tone: "lower",
     };
   }
 
@@ -71,16 +89,8 @@ function getPatientInstruction(
       icon: "🌟",
       headline: "Hold your arm here for 3 seconds!",
       support: "Great! Keep your arm in this position.",
+      actionBadge: `⏱ ${remainingHoldSeconds.toFixed(1)}s LEFT`,
       tone: "hold120",
-    };
-  }
-
-  if (has90 && has120) {
-    return {
-      icon: "⬇️",
-      headline: "Slowly lower your arm to collect your star!",
-      support: "Bring your arm below 90°.",
-      tone: "lower",
     };
   }
 
@@ -89,7 +99,18 @@ function getPatientInstruction(
       icon: "⬆️",
       headline: "Wonderful! Now reach the Star Canopy!",
       support: "Raise your arm smoothly to 120°.",
+      actionBadge: "⬆ SOAR TO 120°",
       tone: "lift",
+    };
+  }
+
+  if (holdStage === 90) {
+    return {
+      icon: "☁️",
+      headline: "Hold your arm here for 3 seconds!",
+      support: "Great! Keep your arm in this position.",
+      actionBadge: `⏱ ${remainingHoldSeconds.toFixed(1)}s LEFT`,
+      tone: "hold90",
     };
   }
 
@@ -98,6 +119,7 @@ function getPatientInstruction(
       icon: "💪",
       headline: "Ready? Slowly raise your arm!",
       support: "Lift up to guide your hero.",
+      actionBadge: "⬆ RAISE TO 90°",
       tone: "ready",
     };
   }
@@ -107,6 +129,7 @@ function getPatientInstruction(
       icon: "☁️",
       headline: "Great! Reach the Cloud Gate!",
       support: "Lift a little higher to 90°.",
+      actionBadge: "⬆ ALMOST 90°",
       tone: "lift",
     };
   }
@@ -115,6 +138,7 @@ function getPatientInstruction(
     icon: "⬆️",
     headline: "Slowly raise your arm!",
     support: "Reach up toward the 90° Cloud Gate.",
+    actionBadge: "⬆ RAISE TO 90°",
     tone: "lift",
   };
 }
@@ -123,15 +147,22 @@ function getStageStatuses(
   repState: ShoulderRepState,
   holdStage: ShoulderHoldStage,
   completedHoldStages: number[],
+  isPostRepCelebration: boolean,
 ): { gate90: StageStatus; canopy120: StageStatus; collect: StageStatus } {
-  if (repState === "completed") {
-    return { gate90: "done", canopy120: "done", collect: "done" };
-  }
-
   const has90 = completedHoldStages.includes(90);
   const has120 = completedHoldStages.includes(120);
 
-  // Highlight only one active stage at a time
+  if (
+    repState === "completed" ||
+    (isPostRepCelebration &&
+      !has90 &&
+      !has120 &&
+      holdStage === null &&
+      repState !== "raising")
+  ) {
+    return { gate90: "done", canopy120: "done", collect: "done" };
+  }
+
   if (has90 && has120) {
     return { gate90: "done", canopy120: "done", collect: "active" };
   }
@@ -161,9 +192,13 @@ export default function AdventureHud({
   currentHoldSeconds,
   holdProgressPercent,
   isPaused,
+  isPostRepCelebration = false,
+  showCameraPreview,
+  cameraStatus,
   isFullscreen,
   onTogglePause,
   onReset,
+  onToggleCameraPreview,
   onToggleFullscreen,
 }: AdventureHudProps) {
   const safeProgress = Math.min(Math.max(holdProgressPercent, 0), 100);
@@ -184,9 +219,16 @@ export default function AdventureHud({
     repState,
     holdStage,
     completedHoldStages,
+    remainingHoldSeconds,
     isPaused,
+    isPostRepCelebration,
   );
-  const stages = getStageStatuses(repState, holdStage, completedHoldStages);
+  const stages = getStageStatuses(
+    repState,
+    holdStage,
+    completedHoldStages,
+    isPostRepCelebration,
+  );
 
   const stageItems: ReadonlyArray<{
     id: string;
@@ -196,53 +238,162 @@ export default function AdventureHud({
   }> = [
     {
       id: "gate90",
-      label: "Cloud Gate – 90°",
+      label: "Cloud Gate 90°",
       shortLabel: "90° Gate",
       status: stages.gate90,
     },
     {
       id: "canopy120",
-      label: "Star Canopy – 120°",
+      label: "Star Canopy 120°",
       shortLabel: "120° Star",
       status: stages.canopy120,
     },
     {
       id: "collect",
-      label: "Collect Your Star",
+      label: "Collect Star",
       shortLabel: "Collect",
       status: stages.collect,
     },
   ];
 
   return (
-    <header className="adventure-hud">
-      {/* Left: Stars & Live Arm Angle */}
-      <div className="adventure-hud-group hud-left-group">
-        <div className="hud-pill hud-stars-pill">
-          <span className="hud-star-icon" aria-hidden="true">
-            ⭐
-          </span>
-          <div className="hud-metric">
-            <span className="hud-metric-label">Stars</span>
-            <span className="hud-metric-value">
-              {clampedStars} / {targetStars}
+    <>
+      {/* Slim Top Utility Bar: Progress & Controls */}
+      <header className="adventure-hud-bar">
+        <div className="adventure-hud-group hud-left-group">
+          <div className="hud-pill hud-stars-pill">
+            <span className="hud-star-icon" aria-hidden="true">
+              ⭐
             </span>
+            <div className="hud-metric">
+              <span className="hud-metric-label">Stars</span>
+              <span className="hud-metric-value">
+                {clampedStars} / {targetStars}
+              </span>
+            </div>
+          </div>
+
+          <div className="hud-pill hud-angle-pill">
+            <div className="hud-metric">
+              <span className="hud-metric-label">Arm</span>
+              <span className="hud-metric-value">
+                {Math.round(currentAngle)}°
+              </span>
+            </div>
           </div>
         </div>
 
-        <div className="hud-pill hud-angle-pill">
-          <div className="hud-metric">
-            <span className="hud-metric-label">Angle</span>
-            <span className="hud-metric-value">{Math.round(currentAngle)}°</span>
-          </div>
+        {/* Compact Stage Progress Pills in Top Center */}
+        <div className="hud-top-stepper" aria-label="Exercise stage progress">
+          {stageItems.map((stage, idx) => (
+            <div key={stage.id} className="hud-stepper-item">
+              {idx > 0 && (
+                <span
+                  className={`hud-stepper-line ${
+                    stage.status !== "upcoming" ? "is-lit" : ""
+                  }`}
+                  aria-hidden="true"
+                />
+              )}
+              <span className={`hud-stage-pill is-${stage.status}`}>
+                <span className="hud-stage-dot" aria-hidden="true">
+                  {stage.status === "done" ? "✓" : idx + 1}
+                </span>
+                <span className="hud-stage-label-full">{stage.label}</span>
+                <span className="hud-stage-label-short">
+                  {stage.shortLabel}
+                </span>
+              </span>
+            </div>
+          ))}
         </div>
-      </div>
 
-      {/* Center: Compact Floating Instruction Card & Minimal Stage Indicator */}
+        <div className="adventure-hud-group hud-right-group">
+          <button
+            type="button"
+            className={`hud-btn hud-camera-btn ${showCameraPreview ? "is-preview-on" : "is-preview-off"} ${cameraStatus === "error" ? "has-error" : ""}`}
+            onClick={onToggleCameraPreview}
+            aria-label={
+              showCameraPreview ? "Hide camera preview" : "Show camera preview"
+            }
+            title={
+              showCameraPreview ? "Hide camera preview" : "Show camera preview"
+            }
+            aria-pressed={showCameraPreview}
+          >
+            {showCameraPreview ? (
+              <svg
+                className="hud-camera-svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M23 7l-7 5 7 5V7z" />
+                <rect x="1" y="5" width="15" height="14" rx="3" ry="3" />
+              </svg>
+            ) : (
+              <svg
+                className="hud-camera-svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2" />
+                <path d="M10.66 5H14a2 2 0 0 1 2 2v3.34l1 1L23 7v10" />
+                <line x1="1" y1="1" x2="23" y2="23" />
+              </svg>
+            )}
+          </button>
+
+          <button
+            type="button"
+            className="hud-btn hud-btn-pause"
+            onClick={onTogglePause}
+            aria-label={isPaused ? "Resume game" : "Pause game"}
+          >
+            <span aria-hidden="true">{isPaused ? "▶" : "⏸"}</span>
+            <span className="hud-btn-label">
+              {isPaused ? "Resume" : "Pause"}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className="hud-btn hud-btn-reset"
+            onClick={onReset}
+            aria-label="Reset game"
+          >
+            <span aria-hidden="true">↻</span>
+            <span className="hud-btn-label">Reset</span>
+          </button>
+
+          <button
+            type="button"
+            className="hud-btn"
+            onClick={onToggleFullscreen}
+            aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+          >
+            <span aria-hidden="true">{isFullscreen ? "✕" : "⛶"}</span>
+            <span className="hud-btn-label">
+              {isFullscreen ? "Exit" : "Fullscreen"}
+            </span>
+          </button>
+        </div>
+      </header>
+
+      {/* High-Contrast Bottom-Center Instruction Banner */}
       <section
-        className={`hud-floating-guide is-${guide.tone} ${isHoldingTarget ? "is-holding-state" : ""}`}
+        className={`hud-bottom-guide is-${guide.tone} ${isHoldingTarget ? "is-holding-state" : ""}`}
         aria-live="polite"
-        aria-label="Exercise instructions"
+        aria-label="Current movement instruction"
       >
         <div className="hud-guide-row">
           <div
@@ -280,44 +431,11 @@ export default function AdventureHud({
             <span className="hud-guide-support">{guide.support}</span>
           </div>
 
-          {isHoldingTarget && (
-            <div className="hud-hold-countdown" aria-label="Hold timer">
-              <strong className="hud-hold-countdown-time">
-                {remainingHoldSeconds.toFixed(1)}s
-              </strong>
-              <span className="hud-hold-countdown-sub">
-                {currentHoldSeconds.toFixed(1)} / 3.0s
-              </span>
-            </div>
-          )}
+          <div className={`hud-action-pill is-${guide.tone}`}>
+            {guide.actionBadge}
+          </div>
         </div>
 
-        {/* Sleek integrated 3-stage stepper */}
-        <div className="hud-stage-stepper" aria-label="Exercise stage progress">
-          {stageItems.map((stage, idx) => (
-            <div key={stage.id} className="hud-stepper-item">
-              {idx > 0 && (
-                <span
-                  className={`hud-stepper-line ${
-                    stage.status !== "upcoming" ? "is-lit" : ""
-                  }`}
-                  aria-hidden="true"
-                />
-              )}
-              <span className={`hud-stage-pill is-${stage.status}`}>
-                <span className="hud-stage-dot" aria-hidden="true">
-                  {stage.status === "done" ? "✓" : idx + 1}
-                </span>
-                <span className="hud-stage-label-full">{stage.label}</span>
-                <span className="hud-stage-label-short">
-                  {stage.shortLabel}
-                </span>
-              </span>
-            </div>
-          ))}
-        </div>
-
-        {/* Integrated thin hold progress track (visible during active hold) */}
         {isHoldingTarget && (
           <div className="hud-guide-bar" aria-hidden="true">
             <div
@@ -327,41 +445,6 @@ export default function AdventureHud({
           </div>
         )}
       </section>
-
-      {/* Right: Game Controls */}
-      <div className="adventure-hud-group hud-right-group">
-        <button
-          type="button"
-          className="hud-btn hud-btn-pause"
-          onClick={onTogglePause}
-          aria-label={isPaused ? "Resume game" : "Pause game"}
-        >
-          <span aria-hidden="true">{isPaused ? "▶" : "⏸"}</span>
-          <span className="hud-btn-label">{isPaused ? "Resume" : "Pause"}</span>
-        </button>
-
-        <button
-          type="button"
-          className="hud-btn hud-btn-reset"
-          onClick={onReset}
-          aria-label="Reset game"
-        >
-          <span aria-hidden="true">↻</span>
-          <span className="hud-btn-label">Reset</span>
-        </button>
-
-        <button
-          type="button"
-          className="hud-btn"
-          onClick={onToggleFullscreen}
-          aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
-        >
-          <span aria-hidden="true">{isFullscreen ? "✕" : "⛶"}</span>
-          <span className="hud-btn-label">
-            {isFullscreen ? "Exit" : "Fullscreen"}
-          </span>
-        </button>
-      </div>
-    </header>
+    </>
   );
 }

@@ -148,7 +148,24 @@ export default function ShoulderArcModule() {
     camera.start();
   };
 
-  // RESET EXERCISE AND GAME
+  // PLAY AGAIN (PRESERVES ACTIVE CAMERA STREAM WITHOUT STOPPING/RESTARTING)
+  const handlePlayAgain = () => {
+    trackerRef.current.reset();
+    liveAngleRef.current = 0;
+
+    setAnalytics(
+      trackerRef.current.getAnalytics(selectedSide, 10)
+    );
+
+    setIsPaused(false);
+    setIsExerciseStarted(true);
+
+    if (camera.status === "idle" || camera.status === "error") {
+      camera.start();
+    }
+  };
+
+  // RESET EXERCISE AND RETURN TO WELCOME
   const handleResetExercise = () => {
     trackerRef.current.reset();
     liveAngleRef.current = 0;
@@ -256,6 +273,7 @@ if (now - lastAnalyticsUpdateRef.current >= 150) {
         isPaused={isPaused}
         onTogglePause={handleTogglePause}
         onResetExercise={handleResetExercise}
+        onPlayAgain={handlePlayAgain}
         onStartGame={handleStartExercise}
       />
     </div>

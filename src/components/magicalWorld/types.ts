@@ -15,6 +15,8 @@ export interface HeroRenderParams {
   speechScale?: number;
   canvasWidth: number;
   canvasHeight: number;
+  cameraPreviewOpen?: boolean;
+  celebrationProgress?: number;
 }
 
 export interface WorldCaches {

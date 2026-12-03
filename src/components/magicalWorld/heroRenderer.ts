@@ -52,6 +52,7 @@ function drawHeroSpeechBubble(
   canvasWidth: number,
   canvasHeight: number,
   holdStage: HeroRenderParams["holdStage"],
+  cameraPreviewOpen: boolean,
   alpha: number,
   scale: number,
 ): void {
@@ -62,19 +63,19 @@ function drawHeroSpeechBubble(
   const isTablet = canvasWidth <= 1024;
 
   ctx.font = isMobile
-    ? "700 13px system-ui, sans-serif"
-    : "700 14.5px system-ui, sans-serif";
+    ? "700 13.5px system-ui, sans-serif"
+    : "700 15.5px system-ui, sans-serif";
 
   const padX = isMobile ? 12 : 16;
   const padY = isMobile ? 9 : 11;
-  const lineHeight = isMobile ? 18 : 21;
+  const lineHeight = isMobile ? 19 : 22;
 
-  // Position to the right of the hero, leaving clear space from face/hat/star
-  const rawX = heroX + (isMobile ? 42 : 54);
+  // Position cleanly to the right of the hero with breathing room from arm & hold ring
+  const rawX = heroX + (isMobile ? 48 : 68);
   const availableRightW = canvasWidth - rawX - 16;
   const maxBubbleW = isMobile
-    ? Math.min(250, Math.max(180, availableRightW))
-    : Math.min(340, Math.max(220, availableRightW));
+    ? Math.min(248, Math.max(178, availableRightW))
+    : Math.min(350, Math.max(224, availableRightW));
 
   const lines = wrapSpeechLines(ctx, text, maxBubbleW - padX * 2);
 
@@ -86,14 +87,25 @@ function drawHeroSpeechBubble(
   const bubbleW = Math.min(maxBubbleW, widestLine + padX * 2);
   const bubbleH = padY * 2 + lines.length * lineHeight;
 
-  // Keep cleanly inside canvas and well below the top HUD across screen sizes
+  // Keep cleanly inside canvas, below top HUD / mobile altitude track and above bottom banner / bottom-right CameraPip
+  const isCompact = canvasWidth < 720;
   const bx = Math.max(12, Math.min(rawX, canvasWidth - bubbleW - 14));
-  const minTopY = isMobile ? 184 : isTablet ? 190 : 148;
-  const maxBottomY = Math.max(minTopY, canvasHeight * 0.84 - bubbleH - 10);
+  const minTopY = isCompact ? 188 : isTablet ? 114 : 78;
+  const bottomReserved = isMobile ? 148 : 130;
+  let maxBottomY = Math.max(minTopY, canvasHeight - bottomReserved - bubbleH);
 
-  // Align beside hero; during 120° magnetic pull, sit slightly lower so the star stays clear
+  // Align beside hero's upper torso/head; during 120° magnetic pull, sit lower so the star stays clear
   const idealY =
-    holdStage === 120 ? heroY + 28 : heroY - bubbleH * 0.58;
+    holdStage === 120 ? heroY + 32 : heroY - 18 - bubbleH * 0.5;
+
+  if (isCompact && cameraPreviewOpen) {
+    const camLeft = canvasWidth - 126 - 14;
+    const camTop = canvasHeight - 128 - 162;
+    if (bx + bubbleW > camLeft - 6) {
+      maxBottomY = Math.max(minTopY, Math.min(maxBottomY, camTop - 10 - bubbleH));
+    }
+  }
+
   const by = Math.max(minTopY, Math.min(maxBottomY, idealY));
 
   const pivotX = bx;
@@ -125,10 +137,10 @@ function drawHeroSpeechBubble(
   ctx.roundRect(bx, by, bubbleW, bubbleH, 16);
   ctx.stroke();
 
-  // Left-pointing tail aimed toward hero without overlapping face
-  const tailY = Math.max(by + 16, Math.min(heroY - 6, by + bubbleH - 16));
-  const tipX = Math.max(heroX + 26, bx - 11);
-  const tipY = Math.max(by + 8, Math.min(heroY - 4, by + bubbleH - 8));
+  // Left-pointing tail aimed cleanly toward hero head/shoulder without poking face
+  const tailY = Math.max(by + 16, Math.min(heroY - 14, by + bubbleH - 16));
+  const tipX = Math.max(heroX + (isMobile ? 34 : 46), bx - 13);
+  const tipY = Math.max(by + 10, Math.min(heroY - 14, by + bubbleH - 10));
 
   ctx.fillStyle = "#fffdf5";
   ctx.beginPath();
@@ -171,29 +183,68 @@ export function drawMagicalHero(
     speechScale = 1,
     canvasWidth,
     canvasHeight,
+    cameraPreviewOpen = true,
+    celebrationProgress = 0,
   } = params;
 
-  const isResting = repState === "resting" && liftRatio < 0.12;
-  const isReaching =
-    repState === "raising" || repState === "holding" || liftRatio > 0.25;
+  const isCelebrating = celebrationProgress > 0 && celebrationProgress < 1;
+  const celWave = isCelebrating ? Math.sin(celebrationProgress * Math.PI) : 0;
+  const jumpOffset = isCelebrating ? -celWave * 28 : 0;
 
-  // Smooth idle breathing vs gentle airborne hover bob
-  const bobOffset = isResting
-    ? Math.sin(time * 3.1) * 3
-    : Math.sin(time * 4.6) * 5;
+  const isResting = repState === "resting" && liftRatio < 0.12 && !isCelebrating;
+  const isReaching =
+    repState === "raising" || repState === "holding" || liftRatio > 0.25 || isCelebrating;
+
+  // Smooth idle breathing vs gentle airborne hover bob + celebratory hop
+  const bobOffset =
+    (isResting ? Math.sin(time * 3.1) * 3 : Math.sin(time * 4.6) * 5) +
+    jumpOffset;
 
   // Subtle squash & stretch driven by vertical motion
   const velClamp = Math.max(-1, Math.min(1, verticalVelocity * 0.004));
-  const scaleY = 1 + Math.abs(velClamp) * 0.08 + (isResting ? Math.sin(time * 3.1) * 0.025 : 0);
+  const scaleY =
+    1 +
+    Math.abs(velClamp) * 0.08 +
+    (isResting ? Math.sin(time * 3.1) * 0.025 : 0) +
+    (isCelebrating ? celWave * 0.07 : 0);
   const scaleX = 1 / Math.sqrt(scaleY);
 
-  // Tilt smoothly into upward flight or downward swoop
-  const tilt = isResting ? 0 : -liftRatio * 0.16 - velClamp * 0.12;
+  // Tilt smoothly into upward flight, or joyful dance sway while celebrating
+  const tilt = isCelebrating
+    ? Math.sin(celebrationProgress * Math.PI * 3) * 0.24
+    : isResting
+      ? 0
+      : -liftRatio * 0.16 - velClamp * 0.12;
 
   const palette = isGirl ? GIRL_HERO_PALETTE : BOY_HERO_PALETTE;
 
   ctx.save();
   ctx.translate(x, y + bobOffset);
+
+  // Soft magical celebration aura & orbiting golden stars after tracker confirms a rep
+  if (isCelebrating) {
+    ctx.save();
+    ctx.fillStyle = `rgba(253, 224, 71, ${(0.32 * celWave).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(0, -4, 54 + celWave * 18, 0, Math.PI * 2);
+    ctx.fill();
+
+    for (let i = 0; i < 5; i += 1) {
+      const a = celebrationProgress * Math.PI * 3 + (i * Math.PI * 2) / 5;
+      const dist = 40 + celWave * 16;
+      drawStarShape(
+        ctx,
+        Math.cos(a) * dist,
+        -6 + Math.sin(a) * dist * 0.75,
+        7.5 * celWave,
+        3.2 * celWave,
+        i % 2 === 0 ? "#fde047" : "#67e8f9",
+        OUTLINE,
+        a,
+      );
+    }
+    ctx.restore();
+  }
 
   // Hold-stage magic casting ring around hero (driven strictly by analytics holdProgressPercent)
   if (holdStage !== null) {
@@ -269,11 +320,13 @@ export function drawMagicalHero(
   ctx.fill();
   ctx.stroke();
 
-  // 4. Back Arm (reaching or gliding)
+  // 4. Back Arm (reaching, gliding, or waving in celebration)
   ctx.save();
-  const backArmAngle = isReaching
-    ? -1.25 - Math.sin(time * 5) * 0.08
-    : 0.35 + Math.sin(time * 3.1) * 0.1;
+  const backArmAngle = isCelebrating
+    ? -1.85 - Math.sin(celebrationProgress * Math.PI * 6) * 0.35
+    : isReaching
+      ? -1.25 - Math.sin(time * 5) * 0.08
+      : 0.35 + Math.sin(time * 3.1) * 0.1;
   ctx.translate(11, 3);
   ctx.rotate(backArmAngle);
   ctx.fillStyle = palette.tunic;
@@ -404,11 +457,13 @@ export function drawMagicalHero(
   // Star Badge on Hat
   drawStarShape(ctx, 2, -37, 6, 2.8, "#fde047", OUTLINE, 0);
 
-  // 8. Front Arm (smoothly reaches upward during raise/hold)
+  // 8. Front Arm (smoothly reaches upward during raise/hold, or happy wave on celebration)
   ctx.save();
-  const frontArmAngle = isReaching
-    ? -1.42 + Math.sin(time * 6) * 0.08
-    : 0.48 - Math.sin(time * 3.1) * 0.08;
+  const frontArmAngle = isCelebrating
+    ? -2.05 + Math.sin(celebrationProgress * Math.PI * 6) * 0.35
+    : isReaching
+      ? -1.42 + Math.sin(time * 6) * 0.08
+      : 0.48 - Math.sin(time * 3.1) * 0.08;
   ctx.translate(-9, 3);
   ctx.rotate(frontArmAngle);
   ctx.fillStyle = palette.tunic;
@@ -438,6 +493,7 @@ export function drawMagicalHero(
       canvasWidth,
       canvasHeight,
       holdStage,
+      cameraPreviewOpen,
       speechAlpha,
       speechScale,
     );

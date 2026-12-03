@@ -210,6 +210,17 @@ export class MagicalEffectPool {
     return null;
   }
 
+  clearTransientEffects(): void {
+    for (let i = 0; i < this.rings.length; i += 1) {
+      this.rings[i].active = false;
+    }
+    for (let i = 0; i < this.particles.length; i += 1) {
+      if (this.particles[i].kind !== "firefly") {
+        this.particles[i].active = false;
+      }
+    }
+  }
+
   seedFireflies(width: number, height: number): void {
     if (this.firefliesSeeded) return;
     this.firefliesSeeded = true;
