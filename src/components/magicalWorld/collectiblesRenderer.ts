@@ -224,19 +224,29 @@ export class MagicalEffectPool {
   seedFireflies(width: number, height: number): void {
     if (this.firefliesSeeded) return;
     this.firefliesSeeded = true;
-    for (let i = 0; i < 14; i += 1) {
+    // Split 22 subtle motes: meadow fireflies in lower half + gentle sky sparkles in upper half
+    for (let i = 0; i < 22; i += 1) {
       const p = this.allocParticle();
       if (!p) break;
+      const isSkyMote = i >= 14;
       p.active = true;
       p.kind = "firefly";
       p.x = (i * 97) % Math.max(100, width);
-      p.y = height * 0.45 + ((i * 53) % Math.max(80, height * 0.4));
-      p.vx = -18 - (i % 4) * 6;
-      p.vy = Math.sin(i) * 10;
+      p.y = isSkyMote
+        ? height * 0.16 + ((i * 47) % Math.max(80, height * 0.36))
+        : height * 0.5 + ((i * 53) % Math.max(80, height * 0.35));
+      p.vx = isSkyMote ? -10 - (i % 3) * 4 : -16 - (i % 4) * 5;
+      p.vy = Math.sin(i) * 8;
       p.life = (i * 0.4) % 4;
       p.maxLife = 9999;
-      p.size = 2.5 + (i % 3);
-      p.color = i % 2 === 0 ? "#fef08a" : "#a5f3fc";
+      p.size = isSkyMote ? 1.8 + (i % 2) * 0.9 : 2.3 + (i % 3) * 0.8;
+      p.color = isSkyMote
+        ? i % 2 === 0
+          ? "#fef9c3"
+          : "#e0f2fe"
+        : i % 2 === 0
+          ? "#fef08a"
+          : "#a5f3fc";
     }
   }
 
@@ -338,13 +348,17 @@ export class MagicalEffectPool {
       if (p.kind === "firefly") {
         if (!isPaused) {
           p.x += p.vx * dt;
-          p.y += Math.sin(timeSec * 2 + i) * 14 * dt;
+          p.y += Math.sin(timeSec * 1.6 + i) * 10 * dt;
           if (p.x < -12) p.x = width + 12;
-          if (p.y < height * 0.25) p.y = height * 0.8;
+          if (p.y < height * 0.14) p.y = height * 0.82;
         }
-        const glow = 0.35 + 0.45 * Math.sin(timeSec * 3.5 + i * 1.7);
+        const glow = 0.34 + 0.34 * Math.sin(timeSec * 2.2 + i * 1.7);
         ctx.fillStyle = p.color;
-        ctx.globalAlpha = Math.max(0.15, glow);
+        ctx.globalAlpha = glow * 0.28;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * 2.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = Math.max(0.2, glow);
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fill();

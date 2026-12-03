@@ -24,6 +24,7 @@ export interface WorldCaches {
   height: number;
   skyGrad: CanvasGradient;
   sunGlowGrad: CanvasGradient;
+  horizonMistGrad: CanvasGradient;
   farHillGrad: CanvasGradient;
   midHillGrad: CanvasGradient;
   groundGrad: CanvasGradient;

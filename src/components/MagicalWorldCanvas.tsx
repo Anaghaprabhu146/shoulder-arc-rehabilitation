@@ -219,6 +219,15 @@ export default function MagicalWorldCanvas({
     let lastSpeechText: string | undefined;
     let speechTransition = 1;
     let caches: WorldCaches | null = null;
+    const motionQuery =
+      typeof window !== "undefined" && window.matchMedia
+        ? window.matchMedia("(prefers-reduced-motion: reduce)")
+        : null;
+    let prefersReducedMotion = motionQuery?.matches ?? false;
+    const handleMotionChange = (event: MediaQueryListEvent) => {
+      prefersReducedMotion = event.matches;
+    };
+    motionQuery?.addEventListener?.("change", handleMotionChange);
 
     const renderFrame = (now: number, advanceSimulation: boolean) => {
       if (!caches) return;
@@ -227,7 +236,7 @@ export default function MagicalWorldCanvas({
         ? Math.min((now - lastTime) / 1000, 0.05)
         : 0;
       lastTime = now;
-      if (advanceSimulation) {
+      if (advanceSimulation && !prefersReducedMotion) {
         frozenTime = now;
       }
 
@@ -239,7 +248,12 @@ export default function MagicalWorldCanvas({
           ? Math.max(88, width * 0.24)
           : Math.max(96, width * 0.26);
 
-      if (advanceSimulation && snapshot.isPlaying && !snapshot.isPaused) {
+      if (
+        advanceSimulation &&
+        !prefersReducedMotion &&
+        snapshot.isPlaying &&
+        !snapshot.isPaused
+      ) {
         scrollDistance += dt * 115;
       }
 
@@ -470,7 +484,7 @@ export default function MagicalWorldCanvas({
         width,
         height,
         timeSec,
-        !advanceSimulation || snapshot.isPaused,
+        !advanceSimulation || snapshot.isPaused || prefersReducedMotion,
       );
     };
 
@@ -536,6 +550,7 @@ export default function MagicalWorldCanvas({
       syncLoopRef.current = null;
       stopLoop();
       observer.disconnect();
+      motionQuery?.removeEventListener?.("change", handleMotionChange);
     };
   }, [liveAngleRef]);
 
