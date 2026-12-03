@@ -90,8 +90,8 @@ function drawHeroSpeechBubble(
   // Keep cleanly inside canvas, below top HUD / mobile altitude track and above bottom banner / bottom-right CameraPip
   const isCompact = canvasWidth < 720;
   const bx = Math.max(12, Math.min(rawX, canvasWidth - bubbleW - 14));
-  const minTopY = isCompact ? 188 : isTablet ? 114 : 78;
-  const bottomReserved = isMobile ? 148 : 130;
+  const minTopY = isCompact ? 128 : isTablet ? 70 : 72;
+  const bottomReserved = isMobile ? 112 : 120;
   let maxBottomY = Math.max(minTopY, canvasHeight - bottomReserved - bubbleH);
 
   // Align beside hero's upper torso/head; during 120° magnetic pull, sit lower so the star stays clear
@@ -99,10 +99,10 @@ function drawHeroSpeechBubble(
     holdStage === 120 ? heroY + 32 : heroY - 18 - bubbleH * 0.5;
 
   if (isCompact && cameraPreviewOpen) {
-    const camLeft = canvasWidth - 126 - 14;
-    const camTop = canvasHeight - 128 - 162;
+    const camLeft = canvasWidth - 122 - 14;
+    const camTop = canvasHeight - 108 - 146;
     if (bx + bubbleW > camLeft - 6) {
-      maxBottomY = Math.max(minTopY, Math.min(maxBottomY, camTop - 10 - bubbleH));
+      maxBottomY = Math.max(minTopY, Math.min(maxBottomY, camTop - 12 - bubbleH));
     }
   }
 

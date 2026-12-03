@@ -725,17 +725,17 @@ export function drawStorybookWorld(
   // 10. Interactive 90° Cloud Gate & 120° Star Canopy
   const rawMinY =
     width < 720
-      ? Math.min(groundY - 40, height - 158)
+      ? Math.min(groundY - 40, height - 134)
       : width < 901
-        ? Math.min(groundY - 40, height - 148)
+        ? Math.min(groundY - 40, height - 134)
         : groundY - 40;
   const minY = Math.max(140, rawMinY);
   const desiredMaxY =
     width < 720
-      ? Math.max(204, height * 0.255)
+      ? Math.max(182, height * 0.25)
       : width < 901
-        ? Math.max(122, height * 0.18)
-        : Math.max(96, height * 0.18);
+        ? Math.max(82, height * 0.14)
+        : Math.max(88, height * 0.16);
   const maxY = Math.min(desiredMaxY, Math.max(88, minY - 120));
   const yForAngle = (deg: number) =>
     minY - Math.min(Math.max(deg / stage.maxVisualAngle, 0), 1) * (minY - maxY);

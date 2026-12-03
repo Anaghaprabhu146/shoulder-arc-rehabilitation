@@ -64,15 +64,15 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
+  gap: 8px;
+  padding: 8px 14px;
   pointer-events: none;
 }
 
 .adventure-hud-group {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   pointer-events: auto;
   flex-wrap: nowrap;
 }
@@ -80,12 +80,12 @@
 .hud-pill {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 12px;
-  border-radius: 16px;
-  background: rgba(15, 23, 55, 0.84);
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(15, 23, 55, 0.78);
   border: 1.5px solid rgba(255, 255, 255, 0.22);
-  box-shadow: 0 6px 16px rgba(10, 15, 40, 0.26);
+  box-shadow: 0 4px 12px rgba(10, 15, 40, 0.22);
 }
 
 .hud-stars-pill {
@@ -93,18 +93,18 @@
 }
 
 .hud-star-icon {
-  font-size: 20px;
+  font-size: 18px;
   line-height: 1;
 }
 
 .hud-metric {
   display: flex;
   flex-direction: column;
-  line-height: 1.1;
+  line-height: 1.08;
 }
 
 .hud-metric-label {
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -112,7 +112,7 @@
 }
 
 .hud-metric-value {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 800;
   color: #ffffff;
   white-space: nowrap;
@@ -127,11 +127,11 @@
   align-items: center;
   justify-content: center;
   gap: 5px;
-  padding: 6px 12px;
+  padding: 5px 10px;
   border-radius: 999px;
-  background: rgba(15, 23, 55, 0.8);
+  background: rgba(15, 23, 55, 0.76);
   border: 1.5px solid rgba(255, 255, 255, 0.18);
-  box-shadow: 0 6px 16px rgba(10, 15, 40, 0.22);
+  box-shadow: 0 4px 12px rgba(10, 15, 40, 0.2);
 }
 
 .hud-stepper-item {
@@ -221,20 +221,20 @@
 .hud-bottom-guide {
   position: absolute;
   left: 50%;
-  bottom: 22px;
+  bottom: 16px;
   transform: translateX(-50%);
   z-index: 11;
-  width: min(560px, calc(100% - 432px));
-  min-width: 360px;
+  width: min(560px, calc(100% - 396px));
+  min-width: 340px;
   overflow: hidden;
   pointer-events: auto;
   display: flex;
   flex-direction: column;
-  padding: 12px 18px 14px;
-  border-radius: 22px;
-  background: #ffffff;
-  border: 2.5px solid #60a5fa;
-  box-shadow: 0 12px 30px rgba(10, 15, 40, 0.42);
+  padding: 10px 16px 12px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 2px solid #60a5fa;
+  box-shadow: 0 10px 26px rgba(10, 15, 40, 0.34);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -433,13 +433,13 @@
   align-items: center;
   justify-content: center;
   gap: 5px;
-  min-height: 40px;
-  padding: 8px 13px;
-  border-radius: 14px;
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 999px;
   border: 1.5px solid rgba(255, 255, 255, 0.22);
-  background: rgba(15, 23, 55, 0.84);
+  background: rgba(15, 23, 55, 0.78);
   color: #ffffff;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
   transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
@@ -476,16 +476,16 @@
 }
 
 .magical-adventure .hud-camera-btn {
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
-  min-height: 40px;
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  min-height: 38px;
   padding: 0;
   border-radius: 50%;
   background: #ffffff;
   color: #0f172a;
   border: 2px solid #cbd5e1;
-  box-shadow: 0 4px 12px rgba(10, 15, 40, 0.25);
+  box-shadow: 0 4px 12px rgba(10, 15, 40, 0.22);
 }
 
 .magical-adventure .hud-camera-btn:hover {
@@ -505,8 +505,8 @@
 }
 
 .hud-camera-svg {
-  width: 19px;
-  height: 19px;
+  width: 18px;
+  height: 18px;
   display: block;
 }
 
@@ -516,18 +516,18 @@
 
 .camera-pip {
   position: absolute;
-  right: 16px;
-  bottom: 16px;
+  right: 14px;
+  bottom: 14px;
   z-index: 12;
-  width: 184px;
-  padding: 8px;
-  border-radius: 16px;
-  background: rgba(15, 23, 55, 0.9);
-  border: 2px solid rgba(255, 255, 255, 0.24);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38);
+  width: 168px;
+  padding: 7px;
+  border-radius: 15px;
+  background: rgba(15, 23, 55, 0.86);
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.34);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .camera-pip.is-prestart,
@@ -1323,18 +1323,18 @@
 
 .altitude-track {
   position: absolute;
-  right: 16px;
-  top: 76px;
+  right: 14px;
+  top: 66px;
   z-index: 11;
-  width: 184px;
-  padding: 10px 11px 12px;
-  border-radius: 18px;
-  background: rgba(15, 23, 55, 0.88);
-  border: 2px solid rgba(147, 197, 253, 0.42);
-  box-shadow: 0 10px 26px rgba(10, 15, 40, 0.34);
+  width: 162px;
+  padding: 8px 9px 9px;
+  border-radius: 16px;
+  background: rgba(15, 23, 55, 0.74);
+  border: 1.5px solid rgba(147, 197, 253, 0.36);
+  box-shadow: 0 8px 20px rgba(10, 15, 40, 0.28);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   pointer-events: none;
 }
 
@@ -1435,15 +1435,15 @@
   display: flex;
   flex-direction: column-reverse;
   justify-content: space-between;
-  gap: 10px;
+  gap: 6px;
 }
 
 .altitude-node {
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 5px 7px;
-  border-radius: 12px;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 10px;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.12);
   transition: background 0.2s ease, border-color 0.2s ease;
@@ -1732,9 +1732,111 @@
 
 @media (max-width: 1024px) {
   .adventure-hud-bar {
-    grid-template-columns: auto 1fr;
-    gap: 8px;
-    padding: 8px 10px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 6px;
+    padding: 7px 10px;
+  }
+
+  .hud-stage-label-full {
+    display: none;
+  }
+
+  .hud-stage-label-short {
+    display: inline;
+  }
+
+  .hud-stepper-line {
+    width: 8px;
+  }
+
+  .hud-stage-pill {
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+
+  .hud-stage-pill.is-active {
+    padding: 4px 10px;
+    font-size: 11.5px;
+  }
+
+  .hud-bottom-guide {
+    bottom: 14px;
+    width: min(520px, calc(100% - 372px));
+    min-width: 300px;
+  }
+
+  .camera-pip:not(.is-hidden):not(.is-prestart) {
+    width: 156px;
+    right: 12px;
+    bottom: 12px;
+    padding: 6px;
+  }
+
+  .altitude-track {
+    right: 12px;
+    top: 64px;
+    width: 156px;
+    padding: 7px 8px 8px;
+  }
+
+  .camera-pip:not(.is-hidden):not(.is-prestart) .camera-side-btn {
+    padding: 5px 4px;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 900px) {
+  .hud-btn-label {
+    display: none;
+  }
+
+  .magical-adventure .hud-btn {
+    min-width: 38px;
+    padding: 6px 8px;
+  }
+
+  /* Keep tablet CameraPip in bottom-right beside bottom-left instruction banner so sky, gates & hero stay clear */
+  .hud-bottom-guide {
+    left: 12px;
+    right: 180px;
+    bottom: 14px;
+    width: auto;
+    min-width: 0;
+    transform: none;
+  }
+
+  .camera-pip:not(.is-hidden):not(.is-prestart) {
+    top: auto;
+    right: 12px;
+    bottom: 12px;
+    width: 156px;
+  }
+
+  .altitude-track {
+    top: 64px;
+    right: 12px;
+    width: 156px;
+  }
+
+  .adventure-reward-toast {
+    top: 66px;
+  }
+}
+
+@media (max-width: 819px) {
+  .welcome-setup-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 719px) {
+  /* Single-row mobile Top HUD: hide duplicate stepper since Altitude Panel shows full 0°/90°/120° progress */
+  .adventure-hud-bar {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px;
+    padding: 6px 8px;
   }
 
   .hud-left-group {
@@ -1747,119 +1849,64 @@
   }
 
   .hud-top-stepper {
-    order: 3;
-    grid-column: 1 / -1;
+    display: none;
   }
 
   .hud-bottom-guide {
-    bottom: 18px;
-    width: min(520px, calc(100% - 416px));
-    min-width: 300px;
-  }
-
-  .camera-pip:not(.is-hidden):not(.is-prestart) {
-    width: 168px;
-    right: 12px;
-    bottom: 12px;
-    padding: 7px;
-  }
-
-  .altitude-track {
-    right: 12px;
-    top: 116px;
-    width: 168px;
-    padding: 8px 9px 10px;
-  }
-
-  .camera-pip:not(.is-hidden):not(.is-prestart) .camera-side-btn {
-    padding: 6px 4px;
-    font-size: 10.5px;
-    white-space: nowrap;
-  }
-}
-
-@media (max-width: 900px) {
-  /* Keep tablet CameraPip in bottom-right beside bottom-left instruction banner so sky, gates & hero stay clear */
-  .hud-bottom-guide {
-    left: 14px;
-    right: 196px;
-    bottom: 16px;
+    left: 10px;
+    right: 10px;
+    bottom: 8px;
     width: auto;
     min-width: 0;
     transform: none;
   }
 
-  .camera-pip:not(.is-hidden):not(.is-prestart) {
-    top: auto;
-    right: 12px;
-    bottom: 14px;
-    width: 168px;
-  }
-
+  /* Slim horizontal Altitude Track right below the 50px Top HUD */
   .altitude-track {
-    top: 118px;
-    right: 12px;
-    width: 168px;
-  }
-
-  .adventure-reward-toast {
-    top: 114px;
-  }
-}
-
-@media (max-width: 819px) {
-  .welcome-setup-grid {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-}
-
-@media (max-width: 719px) {
-  .hud-bottom-guide {
-    left: 10px;
-    right: 10px;
-    bottom: 14px;
-    width: auto;
-    min-width: 0;
-    transform: none;
-  }
-
-  /* Compact horizontal Altitude Track below top HUD on narrow mobile screens */
-  .altitude-track {
-    top: 108px;
+    top: 54px;
     left: 10px;
     right: 10px;
     width: auto;
-    padding: 7px 10px 8px;
-    gap: 6px;
+    padding: 4px 8px 5px;
+    border-radius: 13px;
+    gap: 3px;
   }
 
   .altitude-track-header {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 6px;
   }
 
   .altitude-title-row {
-    gap: 5px;
+    gap: 4px;
+  }
+
+  .altitude-kicker {
+    font-size: 9.5px;
+  }
+
+  .altitude-angle-chip {
+    padding: 1px 6px;
+    font-size: 10.5px;
   }
 
   .altitude-guide-label {
-    font-size: 11px;
+    font-size: 10.5px;
     text-align: right;
   }
 
   .altitude-track-body {
     flex-direction: column;
-    gap: 5px;
+    gap: 3px;
     padding-top: 0;
   }
 
   .altitude-rail {
     width: auto;
-    height: 7px;
-    margin: 2px 14px;
+    height: 4px;
+    margin: 2px 10px;
   }
 
   .altitude-rail-fill {
@@ -1877,27 +1924,67 @@
     top: 50%;
     bottom: auto;
     left: var(--altitude-pct, 0%);
-    width: 13px;
-    height: 13px;
+    width: 10px;
+    height: 10px;
     transform: translate(-50%, -50%);
     transition: left 0.16s linear;
   }
 
   .altitude-nodes {
     flex-direction: row;
-    gap: 5px;
+    gap: 4px;
   }
 
   .altitude-node {
-    flex: 1 1 0;
-    padding: 4px 5px;
-    gap: 4px;
+    flex: 1.08 1 0;
+    padding: 3px 4px;
+    border-radius: 8px;
+    gap: 3px;
+  }
+
+  .altitude-node:first-child {
+    flex: 0.72 1 0;
+  }
+
+  .altitude-node:last-child {
+    flex: 1.2 1 0;
   }
 
   .altitude-node-icon,
   .altitude-node-svg {
-    width: 22px;
-    height: 18px;
+    width: 14px;
+    height: 12px;
+  }
+
+  .altitude-node-check {
+    left: -3px;
+    right: auto;
+    top: -3px;
+    width: 10px;
+    height: 10px;
+    font-size: 7px;
+  }
+
+  .altitude-node-meta {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .altitude-node-top {
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  .altitude-node-deg {
+    font-size: 9.5px;
+    line-height: 1;
+  }
+
+  .altitude-hold-chip {
+    padding: 0 3px;
+    font-size: 8px;
   }
 
   .altitude-node-name-full {
@@ -1905,21 +1992,46 @@
   }
 
   .altitude-node-name-short {
-    display: block;
+    display: inline;
+    font-size: 8.5px;
+    line-height: 1;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  /* Compact bottom-right CameraPip stacked cleanly above bottom instruction banner */
+  .altitude-hold-bar {
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    bottom: 1px;
+    height: 2.5px;
+  }
+
+  .altitude-node {
+    position: relative;
+  }
+
+  /* Compact bottom-right CameraPip stacked strictly above tallest 3-line bottom guide */
   .camera-pip:not(.is-hidden):not(.is-prestart) {
     top: auto;
     left: auto;
     right: 10px;
-    bottom: 128px;
-    width: 126px;
-    padding: 6px;
-    gap: 5px;
+    bottom: 108px;
+    width: 122px;
+    padding: 5px;
+    border-radius: 13px;
+    gap: 4px;
+  }
+
+  .camera-pip-status {
+    font-size: 10px;
+    gap: 4px;
+  }
+
+  .camera-status-dot {
+    width: 6px;
+    height: 6px;
   }
 
   .camera-pip:not(.is-hidden):not(.is-prestart) .camera-pip-sides {
@@ -1927,27 +2039,29 @@
   }
 
   .magical-adventure .camera-side-btn {
-    min-height: 28px;
-    padding: 4px 3px;
-    font-size: 9.5px;
+    min-width: 0;
+    min-height: 26px;
+    padding: 3px 1px;
+    font-size: 8.8px;
+    letter-spacing: -0.02em;
     white-space: nowrap;
   }
 
   .magical-adventure .camera-retry-btn {
-    min-height: 30px;
-    padding: 5px 8px;
-    font-size: 10.5px;
+    min-height: 28px;
+    padding: 4px 6px;
+    font-size: 10px;
   }
 
   .adventure-reward-toast {
-    top: 204px;
+    top: 124px;
   }
 }
 
 @media (max-width: 600px) {
   .adventure-hud-bar {
     gap: 6px;
-    padding: 8px;
+    padding: 5px 8px;
   }
 
   .adventure-hud-group {
@@ -1955,8 +2069,9 @@
   }
 
   .hud-pill {
-    padding: 6px 8px;
+    padding: 4px 8px;
     gap: 5px;
+    border-radius: 999px;
   }
 
   .hud-star-icon {
@@ -1964,21 +2079,22 @@
   }
 
   .hud-metric-value {
-    font-size: 14px;
+    font-size: 13.5px;
   }
 
   .magical-adventure .hud-btn {
-    min-height: 42px;
-    min-width: 42px;
-    padding: 6px 8px;
-    font-size: 14px;
+    min-height: 40px;
+    min-width: 40px;
+    padding: 5px 7px;
+    border-radius: 999px;
+    font-size: 13.5px;
   }
 
   .magical-adventure .hud-camera-btn {
-    width: 42px;
-    height: 42px;
-    min-width: 42px;
-    min-height: 42px;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
     padding: 0;
   }
 
@@ -1988,16 +2104,16 @@
     font-size: 12.5px;
   }
 
-  .hud-btn-label {
-    display: none;
-  }
-
   .hud-bottom-guide {
     left: 10px;
     right: 10px;
-    bottom: 12px;
-    padding: 10px 12px 13px;
-    border-radius: 18px;
+    bottom: 8px;
+    padding: 7px 10px 9px;
+    border-radius: 16px;
+  }
+
+  .altitude-track {
+    top: 52px;
   }
 
   .hud-guide-row {
@@ -2096,9 +2212,9 @@
   }
 
   .adventure-reward-toast {
-    top: 204px;
-    font-size: 14.5px;
-    padding: 8px 14px;
+    top: 122px;
+    font-size: 14px;
+    padding: 7px 14px;
   }
 }
 
